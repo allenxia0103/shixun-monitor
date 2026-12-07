@@ -1,0 +1,53 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>智警监控 - 视频管理平台</title>
+    <link rel="stylesheet" href="{% static 'css/main.css' %}?v=glass-v1" />
+  </head>
+  <body class="home-body home-glass" data-page="home">
+    <div class="glass-bg">
+      <div class="glass-orb orb-left"></div>
+      <div class="glass-orb orb-right"></div>
+      <div class="glass-grid"></div>
+    </div>
+
+    <main class="glass-main">
+      <section class="glass-hero">
+        <div class="glass-logo-wrap">
+          <span class="glass-logo">基于Web的视频监控管理系统设计与实现</span>
+          <span class="glass-subtitle">视频监控管理平台</span>
+        </div>
+        <p class="glass-tagline">低延迟 · 多摄像头 · 智能告警 · GIS 协同</p>
+        <div class="glass-actions">
+          <a href="{% url 'login' %}" class="glass-btn glass-btn--primary">立即登录</a>
+          <a href="{% url 'register' %}" class="glass-btn glass-btn--ghost">立即体验</a>
+        </div>
+      </section>
+
+      <section class="glass-cards">
+        <article class="glass-card">
+          <div class="glass-icon">◎</div>
+          <h3>实时在线</h3>
+          <p>统一接入多摄像头，状态稳定可见。</p>
+          <span class="glass-stat" id="home-online">--</span>
+        </article>
+        <article class="glass-card">
+          <div class="glass-icon">◈</div>
+          <h3>智能告警</h3>
+          <p>自动捕捉异常，联动处置闭环。</p>
+          <span class="glass-stat" id="home-alerts">--</span>
+        </article>
+        <article class="glass-card">
+          <div class="glass-icon">▦</div>
+          <h3>关键片段</h3>
+          <p>自动剪辑归档，快速检索回溯。</p>
+          <span class="glass-stat" id="home-key">--</span>
+        </article>
+      </section>
+    </main>
+    <script src="{% static 'js/app.js' %}" defer></script>
+  </body>
+</html>

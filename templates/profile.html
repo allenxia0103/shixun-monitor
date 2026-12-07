@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block body_data %}profile{% endblock %}
+{% block page_title %}账号设置{% endblock %}
+{% block page_subtitle %}修改账号与姓名信息{% endblock %}
+
+{% block content %}
+<section class="card">
+  <div class="card-title">账号与密码</div>
+  {% if error_message %}
+  <div class="auth-error">{{ error_message }}</div>
+  {% endif %}
+  {% if success_message %}
+  <div class="auth-success">{{ success_message }}</div>
+  {% endif %}
+  <form method="post" class="form-grid">
+    {% csrf_token %}
+    <div>
+      <label class="auth-label">账号</label>
+      <input
+        name="username"
+        class="input"
+        value="{{ request.user.username }}"
+        autocomplete="username"
+        maxlength="150"
+        required
+      />
+    </div>
+    <div>
+      <label class="auth-label">当前密码</label>
+      <div class="input-with-action">
+        <input
+          id="current-password"
+          name="current_password"
+          type="password"
+          class="input"
+          placeholder="不修改密码可留空"
+          autocomplete="current-password"
+        />
+        <button type="button" class="input-action icon-btn" data-toggle-target="current-password" aria-label="显示密码">
+          <span class="eye-icon" aria-hidden="true">
+            <svg class="eye-svg" viewBox="0 0 24 24">
+              <path class="eye-outline" d="M3.5 12s4-6 8.5-6 8.5 6 8.5 6-4 6-8.5 6-8.5-6-8.5-6z" />
+              <circle class="eye-pupil" cx="12" cy="12" r="3.2" />
+              <path class="eye-slash" d="M5 5l14 14" />
+            </svg>
+          </span>
+        </button>
+      </div>
+    </div>
+    <div>
+      <label class="auth-label">新密码</label>
+      <div class="input-with-action">
+        <input
+          id="new-password"
+          name="new_password"
+          type="password"
+          class="input"
+          placeholder="至少 6 位"
+          autocomplete="new-password"
+          minlength="6"
+        />
+        <button type="button" class="input-action icon-btn" data-toggle-target="new-password" aria-label="显示密码">
+          <span class="eye-icon" aria-hidden="true">
+            <svg class="eye-svg" viewBox="0 0 24 24">
+              <path class="eye-outline" d="M3.5 12s4-6 8.5-6 8.5 6 8.5 6-4 6-8.5 6-8.5-6-8.5-6z" />
+              <circle class="eye-pupil" cx="12" cy="12" r="3.2" />
+              <path class="eye-slash" d="M5 5l14 14" />
+            </svg>
+          </span>
+        </button>
+      </div>
+    </div>
+    <div>
+      <label class="auth-label">确认新密码</label>
+      <div class="input-with-action">
+        <input
+          id="confirm-password"
+          name="confirm_password"
+          type="password"
+          class="input"
+          placeholder="再次输入新密码"
+          autocomplete="new-password"
+          minlength="6"
+        />
+        <button type="button" class="input-action icon-btn" data-toggle-target="confirm-password" aria-label="显示密码">
+          <span class="eye-icon" aria-hidden="true">
+            <svg class="eye-svg" viewBox="0 0 24 24">
+              <path class="eye-outline" d="M3.5 12s4-6 8.5-6 8.5 6 8.5 6-4 6-8.5 6-8.5-6-8.5-6z" />
+              <circle class="eye-pupil" cx="12" cy="12" r="3.2" />
+              <path class="eye-slash" d="M5 5l14 14" />
+            </svg>
+          </span>
+        </button>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">保存修改</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

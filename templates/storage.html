@@ -1,0 +1,176 @@
+﻿{% extends "base.html" %}
+
+{% block body_data %}storage{% endblock %}
+{% block page_title %}智能存储{% endblock %}
+{% block page_subtitle %}按警情等级自动归档与保留{% endblock %}
+
+{% block content %}
+<section class="grid metrics">
+  <div class="card">
+    <div class="card-title">存储使用率</div>
+    <div class="metric" id="storage-usage">--</div>
+    <div class="metric-desc" id="storage-usage-desc">容量统计</div>
+  </div>
+  <div class="card">
+    <div class="card-title">关键片段</div>
+    <div class="metric" id="storage-key-count">--</div>
+    <div class="metric-desc">最新归档</div>
+  </div>
+  <div class="card">
+    <div class="card-title">清理策略</div>
+    <div class="metric" id="storage-cleanup-status">已启用</div>
+    <div class="metric-desc" id="storage-cleanup-desc">按策略自动清理</div>
+  </div>
+  <div class="card">
+    <div class="card-title">副本策略</div>
+    <div class="metric" id="storage-copy-policy">仅紧急</div>
+    <div class="metric-desc" id="storage-copy-desc">紧急级别双副本</div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-title">录制统计（近7天）</div>
+  <div class="chart-grid">
+    <div class="chart-block">
+      <div class="chart-header">
+        <div class="chart-title">录制柱状图</div>
+        <div class="chart-tabs">
+          <button id="recording-tab-video" class="tab-btn active">视频录制</button>
+          <button id="recording-tab-snapshot" class="tab-btn">告警截屏</button>
+        </div>
+      </div>
+      <div id="recording-stats-chart" class="bar-chart"></div>
+    </div>
+    <div class="chart-block">
+      <div class="chart-title">存储占比</div>
+      <div id="recording-pie" class="pie-wrap">
+        <div class="pie">
+          <div class="pie-center">
+            <div class="pie-title">占比</div>
+            <div id="pie-total" class="pie-total">0</div>
+          </div>
+        </div>
+        <div class="pie-legend">
+          <div class="legend-item"><span class="legend-dot dot-video"></span>视频：<span id="pie-video-count">0</span></div>
+          <div class="legend-item"><span class="legend-dot dot-snapshot"></span>截图：<span id="pie-snapshot-count">0</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-title">最新录制</div>
+  <div class="filter-bar">
+    <input id="recording-filter-device" class="input" placeholder="设备编号（可选）" />
+    <select id="recording-filter-level" class="input">
+      <option value="">全部等级</option>
+      <option value="3">紧急</option>
+      <option value="2">重要</option>
+      <option value="1">一般</option>
+    </select>
+    <select id="recording-filter-key" class="input">
+      <option value="">全部</option>
+      <option value="1">关键片段</option>
+      <option value="0">非关键</option>
+    </select>
+    <select id="recording-filter-type" class="input">
+      <option value="">全部类型</option>
+      <option value="mp4">视频 MP4</option>
+      <option value="jpg">截图 JPG</option>
+    </select>
+    <input id="recording-filter-start" class="input" type="date" />
+    <input id="recording-filter-end" class="input" type="date" />
+    <button id="recording-filter-btn" class="btn btn-outline">筛选</button>
+    <button id="storage-cleanup-btn" class="btn btn-outline">手动清理</button>
+  </div>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>设备</th>
+        <th>等级</th>
+        <th>关键</th>
+        <th>开始</th>
+        <th>结束</th>
+        <th>文件</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody id="recordings-table-body">
+      <tr>
+        <td colspan="7">暂无数据</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="pagination">
+    <button id="recordings-prev" class="btn btn-outline">上一页</button>
+    <span id="recordings-page">第 1 / 1 页</span>
+    <button id="recordings-next" class="btn btn-outline">下一页</button>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-title">告警截图</div>
+  <div class="filter-bar">
+    <input id="snapshot-filter-device" class="input" placeholder="设备编号（可选）" />
+    <select id="snapshot-filter-type" class="input">
+      <option value="">全部类型</option>
+      <option value="intrusion">区域入侵</option>
+      <option value="crowd">人员聚集</option>
+      <option value="other">其他</option>
+    </select>
+    <select id="snapshot-filter-level" class="input">
+      <option value="">全部等级</option>
+      <option value="3">紧急</option>
+      <option value="2">重要</option>
+      <option value="1">一般</option>
+    </select>
+    <input id="snapshot-filter-start" class="input" type="date" />
+    <input id="snapshot-filter-end" class="input" type="date" />
+    <button id="snapshot-filter-btn" class="btn btn-outline">筛选</button>
+    <label class="map-control-item">
+      <input type="checkbox" id="snapshots-select-all" /> 全选
+    </label>
+    <button id="snapshots-delete-selected" class="btn btn-outline">批量删除</button>
+  </div>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>选择</th>
+        <th>时间</th>
+        <th>设备</th>
+        <th>类型</th>
+        <th>等级</th>
+        <th>截图</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody id="snapshots-table-body">
+      <tr>
+        <td colspan="7">暂无数据</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="pagination">
+    <button id="snapshots-prev" class="btn btn-outline">上一页</button>
+    <span id="snapshots-page">第 1 页</span>
+    <button id="snapshots-next" class="btn btn-outline">下一页</button>
+  </div>
+</section>
+
+<div id="snapshot-modal" class="modal hidden">
+  <div class="modal-content">
+    <span id="snapshot-modal-close" class="modal-close">×</span>
+    <img id="snapshot-modal-img" alt="告警截图放大" />
+    <a id="snapshot-modal-download" class="btn btn-primary modal-download" download>下载图片</a>
+  </div>
+</div>
+
+<div id="recording-modal" class="modal hidden">
+  <div class="modal-content">
+    <span id="recording-modal-close" class="modal-close">×</span>
+    <video id="recording-modal-video" controls></video>
+    <a id="recording-modal-download" class="btn btn-primary modal-download" download>下载视频</a>
+  </div>
+</div>
+{% endblock %}

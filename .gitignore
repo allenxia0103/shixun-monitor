@@ -1,0 +1,36 @@
+# Local secrets and hardware configuration
+.env
+.env.*
+!.env.production.example
+/esp32_cam/boot.py
+
+# Python, editors, and generated files
+.venv*/
+__pycache__/
+*.py[cod]
+.vscode/
+.dist/
+.tmp*/
+tmp_*
+temp_*
+*.log
+/Ultralytics/
+/runs/
+/staticfiles/
+
+# Runtime database, media, model weights, and third-party binaries
+*.sqlite3*
+/media/
+*.pt
+*.onnx
+/tools/ffmpeg/
+
+# Local thesis, registration, and measurement artifacts
+*.docx
+/docs/*thesis*.md
+/docs/*论文*.md
+/docs/chapter7_appendix_add.md
+/docs/soft_copyright/
+/docs/p0_metrics_latest.json
+/docs/regression_snapshot_*.jsonl
+/api/tests_restored.py

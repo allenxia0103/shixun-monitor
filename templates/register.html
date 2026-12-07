@@ -1,0 +1,84 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>用户注册 - 智警监控</title>
+    <link rel="stylesheet" href="{% static 'css/main.css' %}" />
+  </head>
+  <body class="auth-body">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <span class="home-badge">智警监控</span>
+        <h1>用户注册</h1>
+        <p>创建普通用户账号，用于系统登录</p>
+      </div>
+      {% if error_message %}
+      <div class="auth-error">{{ error_message }}</div>
+      {% endif %}
+      <form method="post" class="auth-form">
+        {% csrf_token %}
+        <label class="auth-label" for="id_username">账号</label>
+        <input
+          type="text"
+          name="username"
+          id="id_username"
+          placeholder="请输入账号"
+          autocomplete="username"
+          maxlength="150"
+          required
+        />
+        <label class="auth-label" for="id_password">密码</label>
+        <div class="input-with-action">
+          <input
+            type="password"
+            name="password"
+            id="id_password"
+            class="input"
+            placeholder="至少 6 位"
+            autocomplete="new-password"
+            minlength="6"
+            required
+          />
+          <button type="button" class="input-action icon-btn" data-toggle-target="id_password" aria-label="显示密码">
+            <span class="eye-icon" aria-hidden="true">
+              <svg class="eye-svg" viewBox="0 0 24 24">
+                <path class="eye-outline" d="M3.5 12s4-6 8.5-6 8.5 6 8.5 6-4 6-8.5 6-8.5-6-8.5-6z" />
+                <circle class="eye-pupil" cx="12" cy="12" r="3.2" />
+                <path class="eye-slash" d="M5 5l14 14" />
+              </svg>
+            </span>
+          </button>
+        </div>
+        <label class="auth-label" for="id_confirm">确认密码</label>
+        <div class="input-with-action">
+          <input
+            type="password"
+            name="confirm_password"
+            id="id_confirm"
+            class="input"
+            placeholder="再次输入密码"
+            autocomplete="new-password"
+            minlength="6"
+            required
+          />
+          <button type="button" class="input-action icon-btn" data-toggle-target="id_confirm" aria-label="显示密码">
+            <span class="eye-icon" aria-hidden="true">
+              <svg class="eye-svg" viewBox="0 0 24 24">
+                <path class="eye-outline" d="M3.5 12s4-6 8.5-6 8.5 6 8.5 6-4 6-8.5 6-8.5-6-8.5-6z" />
+                <circle class="eye-pupil" cx="12" cy="12" r="3.2" />
+                <path class="eye-slash" d="M5 5l14 14" />
+              </svg>
+            </span>
+          </button>
+        </div>
+        <button type="submit" class="btn btn-primary full-width">注册并登录</button>
+      </form>
+      <div class="auth-footer">
+        <a href="{% url 'login' %}" class="link">已有账号？返回登录</a>
+      </div>
+    </div>
+    <script src="{% static 'js/app.js' %}" defer></script>
+  </body>
+</html>

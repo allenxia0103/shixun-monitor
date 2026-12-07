@@ -1,0 +1,76 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>登录 - 智警监控</title>
+    <link rel="stylesheet" href="{% static 'css/main.css' %}" />
+  </head>
+  <body class="auth-body">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <span class="home-badge">智警监控</span>
+        <h1>视频监控管理平台</h1>
+        <p>低延迟视频接入 · 智能告警闭环 · GIS 调度</p>
+      </div>
+      {% if error_message %}
+      <div class="auth-error">{{ error_message }}</div>
+      {% endif %}
+      <form method="post" class="auth-form">
+        {% csrf_token %}
+        {% if next %}
+        <input type="hidden" name="next" value="{{ next }}" />
+        {% endif %}
+        <div class="role-tabs">
+          <label class="role-tab">
+            <input type="radio" name="login_mode" value="admin" />
+            <span>管理员登录</span>
+          </label>
+          <label class="role-tab">
+            <input type="radio" name="login_mode" value="user" checked />
+            <span>用户登录</span>
+          </label>
+        </div>
+        <label class="auth-label" for="id_username">账号</label>
+        <input
+          type="text"
+          name="username"
+          id="id_username"
+          placeholder="请输入账号"
+          autocomplete="username"
+          maxlength="150"
+          required
+        />
+        <label class="auth-label" for="id_password">密码</label>
+        <div class="input-with-action">
+          <input
+            type="password"
+            name="password"
+            id="id_password"
+            class="input"
+            placeholder="请输入密码"
+            autocomplete="current-password"
+            required
+          />
+          <button type="button" class="input-action icon-btn" data-toggle-target="id_password" aria-label="显示密码">
+            <span class="eye-icon" aria-hidden="true">
+              <svg class="eye-svg" viewBox="0 0 24 24">
+                <path class="eye-outline" d="M3.5 12s4-6 8.5-6 8.5 6 8.5 6-4 6-8.5 6-8.5-6-8.5-6z" />
+                <circle class="eye-pupil" cx="12" cy="12" r="3.2" />
+                <path class="eye-slash" d="M5 5l14 14" />
+              </svg>
+            </span>
+          </button>
+        </div>
+        <button type="submit" class="btn btn-primary full-width">登录</button>
+      </form>
+      <div class="auth-footer">
+        <a href="{% url 'register' %}" class="link">用户注册</a>
+        <span class="link-sep">|</span>
+        <a href="{% url 'home' %}" class="link">返回首页</a>
+      </div>
+    </div>
+    <script src="{% static 'js/app.js' %}" defer></script>
+  </body>
+</html>

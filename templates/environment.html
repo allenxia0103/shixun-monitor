@@ -1,0 +1,696 @@
+﻿{% extends "base.html" %}
+
+{% block title %}环境分析{% endblock %}
+{% block body_data %}environment{% endblock %}
+{% block page_title %}环境分析{% endblock %}
+{% block page_subtitle %}火灾检测 · 温度异常 · 烟雾监测{% endblock %}
+
+{% block content %}
+<div class="traffic-layout">
+  <form method="get" class="traffic-filters">
+    <div class="traffic-filter">
+      <label>设备</label>
+      <select name="device_id">
+        <option value="">全部设备</option>
+        {% for item in filter_devices %}
+          <option value="{{ item.device_id }}" {% if filter_device_id == item.device_id %}selected{% endif %}>
+            {{ item.name|default:item.device_id }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="traffic-filter">
+      <label>区域</label>
+      <input type="text" name="region_keyword" value="{{ filter_region_keyword|default:'' }}" placeholder="输入区域关键词" />
+    </div>
+    <div class="traffic-filter">
+      <label>事件类型</label>
+      <select name="event_type">
+        <option value="" {% if not filter_event_type %}selected{% endif %}>全部</option>
+        <option value="fire" {% if filter_event_type == 'fire' %}selected{% endif %}>火灾检测</option>
+        <option value="temperature" {% if filter_event_type == 'temperature' %}selected{% endif %}>温度异常</option>
+        <option value="smoke" {% if filter_event_type == 'smoke' %}selected{% endif %}>烟雾检测</option>
+      </select>
+    </div>
+    <div class="traffic-filter">
+      <label>开始时间</label>
+      <input type="date" name="start" value="{{ filter_start|default:'' }}" />
+    </div>
+    <div class="traffic-filter">
+      <label>结束时间</label>
+      <input type="date" name="end" value="{{ filter_end|default:'' }}" />
+    </div>
+    <div class="traffic-filter action">
+      <label>&nbsp;</label>
+      <button class="btn btn-primary" type="submit">筛选</button>
+    </div>
+    <div class="traffic-filter action">
+      <label>&nbsp;</label>
+      <a class="btn btn-outline" href="/environment/">重置</a>
+    </div>
+  </form>
+
+  <section class="traffic-kpis">
+    <div class="traffic-kpi warn">
+      <div class="traffic-kpi-title">今日火灾告警</div>
+      <div class="traffic-kpi-value">{{ fire_today_count|default:0 }} 起</div>
+      <div class="traffic-kpi-sub">近 1 小时 {{ fire_last_hour_count|default:0 }}</div>
+      <div class="traffic-kpi-trend {% if fire_trend > 0 %}up{% elif fire_trend < 0 %}down{% endif %}">
+        {% if fire_trend > 0 %}+{% endif %}{{ fire_trend }}%
+      </div>
+    </div>
+    <div class="traffic-kpi">
+      <div class="traffic-kpi-title">温度异常</div>
+      <div class="traffic-kpi-value">{{ temp_today_count|default:0 }} 次</div>
+      <div class="traffic-kpi-sub">
+        近 1 小时 {{ temp_last_hour_count|default:0 }}
+        {% if latest_temp %}
+          · 当前 {{ latest_temp }}℃{% if latest_temp_threshold %} / 阈值 {{ latest_temp_threshold }}℃{% endif %}
+        {% endif %}
+      </div>
+      <div class="traffic-kpi-trend {% if temp_trend > 0 %}up{% elif temp_trend < 0 %}down{% endif %}">
+        {% if temp_trend > 0 %}+{% endif %}{{ temp_trend }}%
+      </div>
+    </div>
+    <div class="traffic-kpi">
+      <div class="traffic-kpi-title">烟雾检测</div>
+      <div class="traffic-kpi-value"><span id="env-live-smoke-fire-count">{{ smoke_fire_live_count|default:0 }}</span> 次</div>
+      <div class="traffic-kpi-sub" id="env-live-smoke-fire-sub">当前画面火点+烟雾位置总数</div>
+      <div class="traffic-kpi-trend" id="env-live-smoke-fire-sync">同步中</div>
+    </div>
+    <div class="traffic-kpi">
+      <div class="traffic-kpi-title">风险等级</div>
+      <div class="traffic-kpi-value">{{ risk_level|default:"低" }}</div>
+      <div class="traffic-kpi-sub">建议加强巡检</div>
+      <div class="traffic-kpi-trend">正常</div>
+    </div>
+  </section>
+
+  <section class="traffic-hero">
+    <div class="traffic-hero-left">
+      <div class="traffic-live">
+        <div class="traffic-live-header">
+          <span class="traffic-pill">监测画面</span>
+          <span class="traffic-status">在线</span>
+          <span class="traffic-live-meta">camera01 · 640x480</span>
+        </div>
+        <div class="traffic-live-frame">
+          {% if env_overlay_stream_url or env_source_stream_url or env_overlay_capture_url %}
+            <div
+              id="env-stream-meta"
+              data-primary="{{ env_overlay_stream_url|default:env_stream_url|default:'/api/environment/overlay/stream/' }}"
+              data-fallback="{{ env_source_stream_url|default:'' }}"
+              data-capture="{{ env_overlay_capture_url|default:'/api/environment/overlay/capture/' }}"
+              data-live-api="{{ env_live_api|default:'/api/environment/live/' }}"
+            ></div>
+            <video id="env-player" class="video-player" muted playsinline></video>
+            <img id="env-mjpeg" class="video-mjpeg" alt="环境检测视频流" />
+            <div class="video-tip" id="env-player-tip">正在连接视频流...</div>
+          {% else %}
+            <div class="traffic-live-placeholder">暂无可用视频流</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="traffic-panel stream-panel traffic-recognition-panel environment-stream-panel">
+        <div class="traffic-panel-header">
+          <div>
+            <div class="traffic-panel-title">告警与检测流</div>
+            <div class="traffic-panel-sub">火灾/温度/烟雾识别结果 · 共 {{ env_stream_total|default:0 }} 条</div>
+          </div>
+          <button type="button" class="btn btn-primary js-export-events" data-scope="environment">导出记录</button>
+        </div>
+        <div class="traffic-list">
+          {% if recent_events %}
+            {% for item in recent_events %}
+              <div class="traffic-list-item">
+                <div class="traffic-tag">{{ item.display_type|default:"事件" }}</div>
+                <div class="traffic-list-main">
+                  <div class="traffic-list-title">
+                    {{ item.object_label|default:item.behavior_label|default:item.display_type|default:"—" }}
+                  </div>
+                  <div class="traffic-list-sub">
+                    {{ item.device.name }} · 置信度 {{ item.confidence|default:item.object_confidence|default:"-" }}
+                    {% if item.event_type == "temperature" and item.temp_display %}
+                      · 温度 {{ item.temp_display }}
+                    {% endif %}
+                  </div>
+                </div>
+                <div class="traffic-list-meta">
+                  {{ item.occurred_at|date:"H:i:s" }}
+                  {% if item.id %}
+                    <a
+                      href="/api/events/{{ item.id }}/snapshot/annotated/"
+                      target="_blank"
+                      rel="noopener"
+                    >查看</a>
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="traffic-list-empty">暂无识别数据</div>
+          {% endif %}
+        </div>
+        {% if env_stream_page_obj and env_stream_page_obj.paginator.num_pages > 1 %}
+          <div class="traffic-list-pagination pagination">
+            {% if env_stream_page_obj.has_previous %}
+              <a class="btn btn-outline" href="?{% if env_stream_query %}{{ env_stream_query }}&{% endif %}stream_page={{ env_stream_page_obj.previous_page_number }}">上一页</a>
+            {% else %}
+              <span>上一页</span>
+            {% endif %}
+            <span>第 {{ env_stream_page_obj.number }} / {{ env_stream_page_obj.paginator.num_pages }} 页</span>
+            <div class="traffic-page-links">
+              {% for page_no in env_stream_page_range %}
+                {% if page_no == env_stream_page_obj.number %}
+                  <strong>{{ page_no }}</strong>
+                {% else %}
+                  <a href="?{% if env_stream_query %}{{ env_stream_query }}&{% endif %}stream_page={{ page_no }}">{{ page_no }}</a>
+                {% endif %}
+              {% endfor %}
+            </div>
+            {% if env_stream_page_obj.has_next %}
+              <a class="btn btn-outline" href="?{% if env_stream_query %}{{ env_stream_query }}&{% endif %}stream_page={{ env_stream_page_obj.next_page_number }}">下一页</a>
+            {% else %}
+              <span>下一页</span>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="traffic-hero-right">
+      <div class="traffic-panel">
+        <div class="traffic-panel-header">
+          <div>
+            <div class="traffic-panel-title">今日概览</div>
+            <div class="traffic-panel-sub">异常与安全占比</div>
+          </div>
+        </div>
+        <div class="traffic-overview">
+          <div class="traffic-donut" style="background: {{ donut_style }};">
+            <div class="traffic-donut-core">
+              <div class="traffic-donut-label">异常</div>
+              <div class="traffic-donut-value">{{ abnormal_pct|default_if_none:0 }}%</div>
+            </div>
+          </div>
+          <div class="traffic-overview-info">
+            <div class="traffic-overview-item">
+              <span class="dot info"></span>
+              <span>安全 {{ safe_pct|default_if_none:0 }}%</span>
+            </div>
+            <div class="traffic-overview-item">
+              <span class="dot warn"></span>
+              <span>温度异常 {{ temp_pct|default_if_none:0 }}%</span>
+            </div>
+            <div class="traffic-overview-item">
+              <span class="dot danger"></span>
+              <span>烟雾/火灾 {{ smoke_fire_pct|default_if_none:0 }}%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="traffic-panel">
+        <div class="traffic-panel-header">
+          <div>
+            <div class="traffic-panel-title">告警等级</div>
+            <div class="traffic-panel-sub">紧急 · 重要 · 一般</div>
+          </div>
+        </div>
+        <div class="traffic-levels">
+          <div class="traffic-level urgent">
+            <span>紧急</span>
+            <strong>{{ level_urgent|default:0 }}</strong>
+          </div>
+          <div class="traffic-level major">
+            <span>重要</span>
+            <strong>{{ level_major|default:0 }}</strong>
+          </div>
+          <div class="traffic-level minor">
+            <span>一般</span>
+            <strong>{{ level_minor|default:0 }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="traffic-panel">
+        <div class="traffic-panel-header">
+          <div>
+            <div class="traffic-panel-title">策略与阈值</div>
+            <div class="traffic-panel-sub">环境监测规则</div>
+          </div>
+          {% if config_saved %}
+            <div class="traffic-panel-sub" style="color: #16a34a;">参数已保存</div>
+          {% elif config_forbidden %}
+            <div class="traffic-panel-sub" style="color: #dc2626;">仅管理员可修改参数</div>
+          {% endif %}
+        </div>
+        <form method="post" class="traffic-settings">
+          {% csrf_token %}
+          <input type="hidden" name="device_id" value="{{ filter_device_id|default:'' }}">
+          <input type="hidden" name="event_type" value="{{ filter_event_type|default:'' }}">
+          <input type="hidden" name="region_keyword" value="{{ filter_region_keyword|default:'' }}">
+          <input type="hidden" name="start" value="{{ filter_start|default:'' }}">
+          <input type="hidden" name="end" value="{{ filter_end|default:'' }}">
+          <div class="traffic-setting">
+            <div>
+              <div class="traffic-setting-title">火灾告警阈值</div>
+              <div class="traffic-setting-sub">火焰置信度 0-1</div>
+            </div>
+            <input class="input" type="number" step="0.01" min="0.05" max="0.99" name="fire_conf" value="{{ fire_conf|floatformat:2 }}">
+          </div>
+          <div class="traffic-setting">
+            <div>
+              <div class="traffic-setting-title">烟雾告警阈值</div>
+              <div class="traffic-setting-sub">烟雾置信度 0-1</div>
+            </div>
+            <input class="input" type="number" step="0.01" min="0.05" max="0.99" name="smoke_conf" value="{{ smoke_conf|floatformat:2 }}">
+          </div>
+          <div class="traffic-setting">
+            <div>
+              <div class="traffic-setting-title">温度异常阈值</div>
+              <div class="traffic-setting-sub">摄氏度 ℃</div>
+            </div>
+            <input class="input" type="number" step="0.1" min="1" max="200" name="temp_threshold_c" value="{{ temp_threshold_c|default:55 }}">
+          </div>
+          <div class="traffic-setting">
+            <div>
+              <div class="traffic-setting-title">温度异常启用</div>
+              <div class="traffic-setting-sub">启用后读取 TEMP_URL</div>
+            </div>
+            <input type="checkbox" name="temp_enabled" value="1" {% if temp_enabled %}checked{% endif %}>
+          </div>
+          <div class="traffic-setting">
+            <div>
+              <div class="traffic-setting-title">运行状态</div>
+              <div class="traffic-setting-sub" id="env-runtime-freshness">最近事件 --</div>
+            </div>
+            <span class="traffic-badge info" id="env-runtime-status">未知</span>
+          </div>
+          <div class="traffic-setting">
+            <div>
+              <div class="traffic-setting-title">模型版本（运行态）</div>
+              <div class="traffic-setting-sub" id="env-runtime-model-sub">
+                {{ env_model_meta.model_name }} · profile {{ env_model_meta.profile }}
+              </div>
+            </div>
+            <span class="traffic-badge" id="env-runtime-profile">{{ env_model_meta.profile }}</span>
+          </div>
+          <div class="traffic-setting">
+            <div>
+              <div class="traffic-setting-title">SAHI 切片检测（运行态）</div>
+              <div class="traffic-setting-sub" id="env-runtime-sahi-sub">配置 -- · 运行 --</div>
+            </div>
+            <span class="traffic-badge" id="env-runtime-sahi-status">--</span>
+          </div>
+          <div class="traffic-setting">
+            <div>
+              <div class="traffic-setting-title">运行特征</div>
+              <div class="traffic-setting-sub" id="env-runtime-feature-sub">
+                图像增强 {% if env_image_enhance %}ON{% else %}OFF{% endif %}
+                · 质量 {% if env_avg_vision_quality is not None %}{{ env_avg_vision_quality }}{% else %}--{% endif %}
+              </div>
+            </div>
+            <span class="traffic-badge {% if not env_image_enhance %}warning{% endif %}" id="env-runtime-enhance">
+              {% if env_image_enhance %}增强ON{% else %}增强OFF{% endif %}
+            </span>
+          </div>
+          <div class="traffic-setting">
+            <div>
+              <div class="traffic-setting-title">环境检测 CNN</div>
+              <div class="traffic-setting-sub">
+                {{ env_model_meta.model_name }} · conf {{ env_model_meta.conf|default:"-" }} · imgsz {{ env_model_meta.imgsz|default:"-" }}
+              </div>
+            </div>
+            <span class="traffic-badge">{{ env_model_meta.profile }}</span>
+          </div>
+          <div class="traffic-setting">
+            <div>
+              <div class="traffic-setting-title">图像增强链路</div>
+              <div class="traffic-setting-sub">{{ env_image_pipeline|default:"gamma,clahe,denoise,sharpen" }}</div>
+            </div>
+            <span class="traffic-badge {% if not env_image_enhance %}warning{% endif %}">
+              {% if env_image_enhance %}已启用{% else %}已关闭{% endif %}
+            </span>
+          </div>
+          <div class="traffic-setting">
+            <div>
+              <div class="traffic-setting-title">视觉质量评分</div>
+              <div class="traffic-setting-sub">近实时检测帧质量均值</div>
+            </div>
+            <span class="traffic-badge">
+              {% if env_avg_vision_quality is not None %}{{ env_avg_vision_quality }}{% else %}--{% endif %}
+            </span>
+          </div>
+          <div class="traffic-filter action">
+            <label>&nbsp;</label>
+            <button class="btn btn-primary" type="submit">保存阈值</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="traffic-lower">
+    <div class="traffic-panel">
+      <div class="traffic-panel-header">
+        <div>
+          <div class="traffic-panel-title">环境趋势</div>
+          <div class="traffic-panel-sub">温度与烟雾波动</div>
+        </div>
+      </div>
+      <div class="traffic-chart">
+        {% if trend_points %}
+          {% for point in trend_points %}
+            <div
+              class="traffic-chart-bar"
+              style="height: {{ point.height }}%;"
+              title="{{ point.label }} · {{ point.count }} 次"
+            ></div>
+          {% endfor %}
+        {% else %}
+          <div class="traffic-chart-placeholder">暂无趋势数据</div>
+        {% endif %}
+      </div>
+      <div class="traffic-chart-foot">
+        {% if trend_points %}
+          {% for point in trend_points %}
+            {% if forloop.first or forloop.counter0 == 3 or forloop.counter0 == 7 or forloop.last %}
+              <span>{{ point.label }}</span>
+            {% endif %}
+          {% endfor %}
+        {% else %}
+          <span>--</span><span>--</span><span>--</span><span>--</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="traffic-panel">
+      <div class="traffic-panel-header">
+        <div>
+          <div class="traffic-panel-title">高风险热力</div>
+          <div class="traffic-panel-sub">异常高发区域</div>
+        </div>
+        <div class="traffic-heatmap-controls">
+          <div class="traffic-heatmap-toggle">
+            <button type="button" class="heatmap-toggle" data-mode="panel">面板模式</button>
+            <button type="button" class="heatmap-toggle" data-mode="map">地图模式</button>
+          </div>
+          <form class="traffic-heatmap-filter" method="get">
+            <input type="hidden" name="device_id" value="{{ filter_device_id|default:'' }}">
+            <input type="hidden" name="event_type" value="{{ filter_event_type|default:'' }}">
+            <input type="hidden" name="region_keyword" value="{{ filter_region_keyword|default:'' }}">
+            <input type="hidden" name="start" value="{{ filter_start|default:'' }}">
+            <input type="hidden" name="end" value="{{ filter_end|default:'' }}">
+            <select name="heatmap_window" onchange="this.form.submit()">
+              <option value="1h" {% if heatmap_window == "1h" %}selected{% endif %}>近 1 小时</option>
+              <option value="6h" {% if heatmap_window == "6h" %}selected{% endif %}>近 6 小时</option>
+              <option value="24h" {% if heatmap_window == "24h" %}selected{% endif %}>近 24 小时</option>
+              <option value="7d" {% if heatmap_window == "7d" %}selected{% endif %}>近 7 天</option>
+            </select>
+          </form>
+        </div>
+      </div>
+      <div class="traffic-heatmap mode-panel" id="envHeatmap">
+        {% if heatmap_points %}
+          {% for point in heatmap_points %}
+            <div
+              class="traffic-heatmap-dot level-{{ point.level }}"
+              style="top: {{ point.y }}%; left: {{ point.x }}%; width: {{ point.size }}px; height: {{ point.size }}px;"
+              title="{{ point.label }}"
+            ></div>
+          {% endfor %}
+        {% else %}
+          <div class="traffic-live-placeholder">暂无热力数据</div>
+        {% endif %}
+      </div>
+      <div class="traffic-heatmap-legend">
+        <div class="legend-item urgent"><span></span>紧急 {{ heatmap_level_urgent|default:0 }}</div>
+        <div class="legend-item major"><span></span>重要 {{ heatmap_level_major|default:0 }}</div>
+        <div class="legend-item minor"><span></span>一般 {{ heatmap_level_minor|default:0 }}</div>
+        <div class="legend-meta">时间窗：{{ heatmap_window_label|default:"近 24 小时" }} · 总计 {{ heatmap_total|default:0 }} 起</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="traffic-lower">
+    <div class="traffic-panel">
+      <div class="traffic-panel-header">
+        <div>
+          <div class="traffic-panel-title">环境告警记录</div>
+          <div class="traffic-panel-sub">事件类型与处理状态</div>
+        </div>
+      </div>
+      <div class="traffic-table">
+        <div class="traffic-table-row traffic-table-head">
+          <span>事件</span>
+          <span>强度/温度</span>
+          <span>位置</span>
+          <span>状态</span>
+          <span>时间</span>
+        </div>
+        {% if table_events %}
+          {% for item in table_events %}
+            <div class="traffic-table-row">
+              <span>{{ item.display_type|default:"—" }}</span>
+              <span>
+                {% if item.temp_display %}
+                  {{ item.temp_display }}
+                {% else %}
+                  {{ item.level_label|default:"—" }}
+                {% endif %}
+              </span>
+              <span>{{ item.device.name }}</span>
+              <span>{% if item.acknowledged %}已确认{% else %}待确认{% endif %}</span>
+              <span>{{ item.occurred_at|date:"H:i:s" }}</span>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="traffic-table-row">
+            <span>暂无数据</span>
+            <span>--</span>
+            <span>--</span>
+            <span>--</span>
+            <span>--</span>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="traffic-panel">
+      <div class="traffic-panel-header">
+        <div>
+          <div class="traffic-panel-title">环境统计</div>
+          <div class="traffic-panel-sub">区域分布与告警频次</div>
+        </div>
+      </div>
+      <div class="traffic-flow-grid">
+        {% if device_stats %}
+          {% for item in device_stats %}
+            <div class="traffic-flow-item">
+              <div class="traffic-flow-name">{{ item.name }}</div>
+              <div class="traffic-flow-value">{{ item.count }} 次</div>
+              <div class="traffic-flow-bar"><span style="width: {{ item.bar_width }}%"></span></div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="traffic-flow-item">
+            <div class="traffic-flow-name">暂无设备数据</div>
+            <div class="traffic-flow-value">0 次</div>
+            <div class="traffic-flow-bar"><span style="width: 8%"></span></div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+</div>
+<script>
+(() => {
+  const heatmap = document.getElementById("envHeatmap");
+  const buttons = document.querySelectorAll(".heatmap-toggle");
+  if (!heatmap || buttons.length === 0) return;
+
+  const setMode = (mode) => {
+    heatmap.classList.toggle("mode-map", mode === "map");
+    heatmap.classList.toggle("mode-panel", mode !== "map");
+    buttons.forEach((btn) => btn.classList.toggle("active", btn.dataset.mode === mode));
+    try {
+      localStorage.setItem("envHeatmapMode", mode);
+    } catch (e) {}
+  };
+
+  const saved = (() => {
+    try {
+      return localStorage.getItem("envHeatmapMode");
+    } catch (e) {
+      return null;
+    }
+  })();
+
+  setMode(saved || "panel");
+
+  buttons.forEach((btn) => {
+    btn.addEventListener("click", () => setMode(btn.dataset.mode));
+  });
+})();
+
+(() => {
+  const holder = document.getElementById("env-stream-meta");
+  if (!holder) return;
+  const sanitize = (value) => String(value || "").trim();
+  const primaryUrl = sanitize(holder.dataset.primary || "/api/environment/overlay/stream/");
+  const fallbackUrl = sanitize(holder.dataset.fallback || "");
+  const captureUrl = sanitize(holder.dataset.capture || "/api/environment/overlay/capture/");
+  const liveApi = sanitize(holder.dataset.liveApi || "/api/environment/live/");
+  const player = document.getElementById("env-player");
+  const mjpeg = document.getElementById("env-mjpeg");
+  const tip = document.getElementById("env-player-tip");
+  let activeUrl = "";
+  let retryTimer = null;
+  const liveCountEl = document.getElementById("env-live-smoke-fire-count");
+  const liveSubEl = document.getElementById("env-live-smoke-fire-sub");
+  const liveSyncEl = document.getElementById("env-live-smoke-fire-sync");
+
+  const buildUrl = (url) => {
+    if (!url) return "";
+    const sep = url.includes("?") ? "&" : "?";
+    return `${url}${sep}t=${Date.now()}`;
+  };
+
+  const showTip = (text) => {
+    if (!tip) return;
+    tip.textContent = text;
+    tip.style.display = "flex";
+  };
+
+  const hideTip = () => {
+    if (!tip) return;
+    tip.style.display = "none";
+  };
+
+  const stopPlayer = () => {
+    if (player) {
+      try {
+        player.pause();
+      } catch (e) {}
+      player.removeAttribute("src");
+      player.load();
+      player.style.display = "none";
+    }
+    if (mjpeg) {
+      mjpeg.onload = null;
+      mjpeg.onerror = null;
+      mjpeg.removeAttribute("src");
+      mjpeg.style.display = "none";
+    }
+  };
+
+  const startMjpeg = (url) => {
+    if (!mjpeg) return;
+    activeUrl = url;
+    mjpeg.onload = () => hideTip();
+    mjpeg.onerror = () => {
+      showTip("视频流连接中...");
+      if (retryTimer) clearTimeout(retryTimer);
+      retryTimer = setTimeout(() => {
+        if (!activeUrl) return;
+        startMjpeg(activeUrl);
+      }, 1200);
+    };
+    mjpeg.src = buildUrl(url);
+    mjpeg.style.display = "block";
+    if (player) player.style.display = "none";
+  };
+
+  const startStream = () => {
+    if (!player && !mjpeg) return;
+    if (retryTimer) {
+      clearTimeout(retryTimer);
+      retryTimer = null;
+    }
+    stopPlayer();
+    if (!primaryUrl && !fallbackUrl && !captureUrl) {
+      showTip("暂无可播放视频流");
+      return;
+    }
+    if (primaryUrl) {
+      startMjpeg(primaryUrl);
+      const fallbackTimer = setTimeout(() => {
+        const ready = mjpeg && mjpeg.style.display !== "none" && (mjpeg.naturalWidth || 0) > 0;
+        if (ready) return;
+        if (fallbackUrl && fallbackUrl !== primaryUrl) {
+          startMjpeg(fallbackUrl);
+          return;
+        }
+        if (captureUrl && captureUrl !== primaryUrl && captureUrl !== fallbackUrl) {
+          startMjpeg(captureUrl);
+          return;
+        }
+      }, 3500);
+      if (mjpeg) {
+        mjpeg.addEventListener("load", () => clearTimeout(fallbackTimer), { once: true });
+      }
+      return;
+    }
+    if (fallbackUrl) {
+      startMjpeg(fallbackUrl);
+      return;
+    }
+    if (captureUrl) {
+      startMjpeg(captureUrl);
+      return;
+    }
+  }
+  startStream();
+
+  const setLive = (payload, fallback) => {
+    if (!liveCountEl && !liveSubEl && !liveSyncEl) return;
+    const totalRaw = Number(payload?.total_count ?? payload?.current_count);
+    const fireRaw = Number(payload?.fire_count);
+    const smokeRaw = Number(payload?.smoke_count);
+    const total = Number.isFinite(totalRaw) ? Math.max(0, Math.round(totalRaw)) : 0;
+    const fire = Number.isFinite(fireRaw) ? Math.max(0, Math.round(fireRaw)) : 0;
+    const smoke = Number.isFinite(smokeRaw) ? Math.max(0, Math.round(smokeRaw)) : 0;
+    if (liveCountEl) liveCountEl.textContent = String(total);
+    if (liveSubEl) liveSubEl.textContent = `当前画面火点 ${fire} + 烟雾 ${smoke}`;
+    if (liveSyncEl) {
+      liveSyncEl.classList.remove("up", "down");
+      if (fallback) {
+        liveSyncEl.textContent = "回退估算";
+        liveSyncEl.classList.add("down");
+      } else {
+        liveSyncEl.textContent = "已同步";
+        liveSyncEl.classList.add("up");
+      }
+    }
+  };
+
+  const markLiveError = () => {
+    if (!liveSyncEl) return;
+    liveSyncEl.classList.remove("up");
+    liveSyncEl.classList.add("down");
+    liveSyncEl.textContent = "同步失败";
+  };
+
+  const fetchLive = async () => {
+    try {
+      const resp = await fetch(liveApi, {
+        headers: { "X-Requested-With": "XMLHttpRequest" },
+        credentials: "same-origin",
+        cache: "no-store",
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data?.error || `request_failed:${resp.status}`);
+      setLive(data, data?.ok === false);
+    } catch (err) {
+      console.error(err);
+      markLiveError();
+    }
+  };
+
+  fetchLive();
+  setInterval(fetchLive, 1500);
+})();
+</script>
+{% endblock %}

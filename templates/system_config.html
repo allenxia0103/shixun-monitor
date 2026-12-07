@@ -1,0 +1,524 @@
+﻿{% extends "base.html" %}
+
+{% block body_data %}system-config{% endblock %}
+{% block page_title %}系统配置{% endblock %}
+{% block page_subtitle %}平台运行参数与上报链路安全检查{% endblock %}
+
+{% block content %}
+<section class="card">
+  <div class="card-title">运行态与质量告警配置</div>
+  <div id="platform-runtime-form" class="traffic-settings">
+    <div class="traffic-setting">
+      <div>
+        <div class="traffic-setting-title">启用运行态告警</div>
+        <div class="traffic-setting-sub">模块进入延迟或离线时自动入库告警</div>
+      </div>
+      <div class="system-config-field system-config-field-check">
+        <label class="map-control-item">
+          <input id="platform-runtime-alert-enabled" type="checkbox" />
+          启用
+        </label>
+      </div>
+    </div>
+    <div class="traffic-setting">
+      <div>
+        <div class="traffic-setting-title">告警冷却时间（秒）</div>
+        <div class="traffic-setting-sub">同一模块同一状态在冷却期内不重复入库</div>
+      </div>
+      <div class="system-config-field">
+        <input
+          id="platform-runtime-alert-cooldown"
+          class="input"
+          type="number"
+          min="0"
+          max="3600"
+          step="1"
+        />
+      </div>
+    </div>
+    <div class="traffic-setting">
+      <div>
+        <div class="traffic-setting-title">恢复事件入库</div>
+        <div class="traffic-setting-sub">模块从延迟/离线恢复在线时生成 recovered 事件</div>
+      </div>
+      <div class="system-config-field system-config-field-check">
+        <label class="map-control-item">
+          <input id="platform-runtime-emit-recovery" type="checkbox" />
+          启用
+        </label>
+      </div>
+    </div>
+    <div class="traffic-setting">
+      <div>
+        <div class="traffic-setting-title">启用质量告警</div>
+        <div class="traffic-setting-sub">检测到亮度/模糊/冻结等异常时自动入库质量告警</div>
+      </div>
+      <div class="system-config-field system-config-field-check">
+        <label class="map-control-item">
+          <input id="platform-quality-alert-enabled" type="checkbox" />
+          启用
+        </label>
+      </div>
+    </div>
+    <div class="traffic-setting">
+      <div>
+        <div class="traffic-setting-title">最小问题数</div>
+        <div class="traffic-setting-sub">单帧质量问题达到该数量才触发告警</div>
+      </div>
+      <div class="system-config-field">
+        <input
+          id="platform-quality-alert-min-issues"
+          class="input"
+          type="number"
+          min="1"
+          max="10"
+          step="1"
+        />
+      </div>
+    </div>
+    <div class="traffic-setting">
+      <div>
+        <div class="traffic-setting-title">质量告警冷却时间（秒）</div>
+        <div class="traffic-setting-sub">同一设备同一质量问题在冷却期内不重复入库</div>
+      </div>
+      <div class="system-config-field">
+        <input
+          id="platform-quality-alert-cooldown"
+          class="input"
+          type="number"
+          min="10"
+          max="3600"
+          step="1"
+        />
+      </div>
+    </div>
+    <div class="traffic-setting">
+      <div>
+        <div class="traffic-setting-title">启用事件规则引擎</div>
+        <div class="traffic-setting-sub">统一做窗口抑制与重复升级策略</div>
+      </div>
+      <div class="system-config-field system-config-field-check">
+        <label class="map-control-item">
+          <input id="platform-event-rule-enabled" type="checkbox" />
+          启用
+        </label>
+      </div>
+    </div>
+    <div class="traffic-setting">
+      <div>
+        <div class="traffic-setting-title">启用重复抑制</div>
+        <div class="traffic-setting-sub">窗口内同类重复事件不重复入库</div>
+      </div>
+      <div class="system-config-field system-config-field-check">
+        <label class="map-control-item">
+          <input id="platform-event-rule-suppress-enabled" type="checkbox" />
+          启用
+        </label>
+      </div>
+    </div>
+    <div class="traffic-setting">
+      <div>
+        <div class="traffic-setting-title">规则窗口（秒）</div>
+        <div class="traffic-setting-sub">用于重复识别与计数的时间窗口</div>
+      </div>
+      <div class="system-config-field">
+        <input
+          id="platform-event-rule-window-seconds"
+          class="input"
+          type="number"
+          min="1"
+          max="3600"
+          step="1"
+        />
+      </div>
+    </div>
+    <div class="traffic-setting">
+      <div>
+        <div class="traffic-setting-title">启用重复升级</div>
+        <div class="traffic-setting-sub">重复次数达到阈值后自动提升锚点事件等级</div>
+      </div>
+      <div class="system-config-field system-config-field-check">
+        <label class="map-control-item">
+          <input id="platform-event-rule-escalate-enabled" type="checkbox" />
+          启用
+        </label>
+      </div>
+    </div>
+    <div class="traffic-setting">
+      <div>
+        <div class="traffic-setting-title">升级阈值（次）</div>
+        <div class="traffic-setting-sub">窗口内累计重复达到该值触发升级</div>
+      </div>
+      <div class="system-config-field">
+        <input
+          id="platform-event-rule-escalate-threshold"
+          class="input"
+          type="number"
+          min="1"
+          max="50"
+          step="1"
+        />
+      </div>
+    </div>
+    <div class="traffic-setting">
+      <div>
+        <div class="traffic-setting-title">最大告警等级</div>
+        <div class="traffic-setting-sub">升级上限，避免无限升档</div>
+      </div>
+      <div class="system-config-field">
+        <select id="platform-event-rule-max-level" class="input">
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+        </select>
+      </div>
+    </div>
+    <div class="traffic-setting">
+      <div>
+        <div class="traffic-setting-title">按身份匹配</div>
+        <div class="traffic-setting-sub">开启后优先使用 identity_id/track 作为重复匹配键</div>
+      </div>
+      <div class="system-config-field system-config-field-check">
+        <label class="map-control-item">
+          <input id="platform-event-rule-use-identity" type="checkbox" />
+          启用
+        </label>
+      </div>
+    </div>
+    <div class="traffic-setting">
+      <div>
+        <div class="traffic-setting-title">规则事件类型</div>
+        <div class="traffic-setting-sub">英文逗号分隔，例如：fire,smoke,intrusion</div>
+      </div>
+      <div class="system-config-field">
+        <input
+          id="platform-event-rule-event-types"
+          class="input"
+          type="text"
+          placeholder="fire,smoke,intrusion,fall,crowd,other"
+        />
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions system-config-actions">
+    <button type="button" class="btn btn-outline" id="platform-runtime-reload">刷新配置</button>
+    <button type="button" class="btn btn-primary" id="platform-runtime-save">保存配置</button>
+  </div>
+  <div class="system-config-tip" id="platform-runtime-tip">正在加载配置...</div>
+</section>
+
+<section class="card">
+  <div class="card-title">视频质量运行态</div>
+  <div class="form-actions system-config-actions system-security-actions quality-runtime-tools">
+    <select id="quality-runtime-window" class="input">
+      <option value="24h" selected>最近 24 小时</option>
+      <option value="72h">最近 72 小时</option>
+      <option value="7d">最近 7 天</option>
+      <option value="30d">最近 30 天</option>
+    </select>
+    <input id="quality-runtime-device" class="input" placeholder="设备编号（可选）" />
+    <label class="map-control-item">
+      <input type="checkbox" id="quality-runtime-issue-only" checked />
+      仅看有问题
+    </label>
+    <label class="map-control-item">
+      <input type="checkbox" id="quality-runtime-alert-only" />
+      仅看质量告警
+    </label>
+    <button type="button" class="btn btn-outline" id="quality-runtime-refresh">刷新质量看板</button>
+    <button type="button" class="btn btn-outline" id="quality-runtime-export">导出 CSV</button>
+    <span class="traffic-badge neutral" id="quality-runtime-badge">待加载</span>
+  </div>
+  <div class="quality-runtime-grid">
+    <div class="quality-runtime-panel">
+      <div class="quality-runtime-kpis">
+        <div class="quality-runtime-kpi">
+          <div class="quality-runtime-kpi-label">样本事件</div>
+          <div class="quality-runtime-kpi-value" id="quality-runtime-total">0</div>
+        </div>
+        <div class="quality-runtime-kpi">
+          <div class="quality-runtime-kpi-label">质量告警</div>
+          <div class="quality-runtime-kpi-value" id="quality-runtime-alert-total">0</div>
+        </div>
+        <div class="quality-runtime-kpi">
+          <div class="quality-runtime-kpi-label">主要问题</div>
+          <div class="quality-runtime-kpi-value" id="quality-runtime-top-issue">--</div>
+        </div>
+      </div>
+      <div class="quality-runtime-title">问题分布</div>
+      <ul class="quality-runtime-issues" id="quality-runtime-issues">
+        <li class="quality-runtime-empty">暂无问题数据</li>
+      </ul>
+    </div>
+    <div class="quality-runtime-panel">
+      <div class="quality-runtime-title">最近质量事件</div>
+      <div class="quality-runtime-table-wrap">
+        <table class="table quality-runtime-table">
+          <thead>
+            <tr>
+              <th>时间</th>
+              <th>设备</th>
+              <th>质量分</th>
+              <th>问题</th>
+            </tr>
+          </thead>
+          <tbody id="quality-runtime-table-body">
+            <tr><td colspan="4">暂无数据</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="system-config-tip" id="quality-runtime-tip">加载中...</div>
+</section>
+
+<section class="card">
+  <div class="card-title">交通 Worker 配置</div>
+  <div id="traffic-worker-form" class="traffic-settings">
+    <div class="traffic-setting">
+      <div>
+        <div class="traffic-setting-title">跟踪后端</div>
+        <div class="traffic-setting-sub">可选 simple_iou / bytetrack / botsort</div>
+      </div>
+      <div class="system-config-field">
+        <select id="traffic-worker-tracker-backend" class="input">
+          <option value="simple_iou">simple_iou</option>
+          <option value="bytetrack">bytetrack</option>
+          <option value="botsort">botsort</option>
+        </select>
+      </div>
+    </div>
+    <div class="traffic-setting">
+      <div>
+        <div class="traffic-setting-title">跟踪持久时间（秒）</div>
+        <div class="traffic-setting-sub">目标短时遮挡时保留轨迹</div>
+      </div>
+      <div class="system-config-field">
+        <input id="traffic-worker-track-persist" class="input" type="number" min="0.5" max="30" step="0.1" />
+      </div>
+    </div>
+    <div class="traffic-setting">
+      <div>
+        <div class="traffic-setting-title">SAHI 切片检测</div>
+        <div class="traffic-setting-sub">小目标增强检测（车辆）</div>
+      </div>
+      <div class="system-config-field system-config-field-check">
+        <label class="map-control-item">
+          <input id="traffic-worker-sahi-enabled" type="checkbox" />
+          启用
+        </label>
+      </div>
+    </div>
+    <div class="traffic-setting">
+      <div>
+        <div class="traffic-setting-title">SAHI 切片高度</div>
+        <div class="traffic-setting-sub">像素范围 160-1600</div>
+      </div>
+      <div class="system-config-field">
+        <input id="traffic-worker-sahi-slice-height" class="input" type="number" min="160" max="1600" step="1" />
+      </div>
+    </div>
+    <div class="traffic-setting">
+      <div>
+        <div class="traffic-setting-title">SAHI 切片宽度</div>
+        <div class="traffic-setting-sub">像素范围 160-1600</div>
+      </div>
+      <div class="system-config-field">
+        <input id="traffic-worker-sahi-slice-width" class="input" type="number" min="160" max="1600" step="1" />
+      </div>
+    </div>
+    <div class="traffic-setting">
+      <div>
+        <div class="traffic-setting-title">SAHI 纵向重叠比</div>
+        <div class="traffic-setting-sub">范围 0.05-0.60</div>
+      </div>
+      <div class="system-config-field">
+        <input id="traffic-worker-sahi-overlap-height" class="input" type="number" min="0.05" max="0.6" step="0.01" />
+      </div>
+    </div>
+    <div class="traffic-setting">
+      <div>
+        <div class="traffic-setting-title">SAHI 横向重叠比</div>
+        <div class="traffic-setting-sub">范围 0.05-0.60</div>
+      </div>
+      <div class="system-config-field">
+        <input id="traffic-worker-sahi-overlap-width" class="input" type="number" min="0.05" max="0.6" step="0.01" />
+      </div>
+    </div>
+    <div class="traffic-setting">
+      <div>
+        <div class="traffic-setting-title">OCR 置信度门限</div>
+        <div class="traffic-setting-sub">车牌识别最终门限，范围 0.01-1.00</div>
+      </div>
+      <div class="system-config-field">
+        <input id="traffic-worker-ocr-conf-gate" class="input" type="number" min="0.01" max="1" step="0.01" />
+      </div>
+    </div>
+    <div class="traffic-setting">
+      <div>
+        <div class="traffic-setting-title">OCR 重标定</div>
+        <div class="traffic-setting-sub">融合 OCR/检测/关联/画质分数</div>
+      </div>
+      <div class="system-config-field system-config-field-check">
+        <label class="map-control-item">
+          <input id="traffic-worker-ocr-recal-enabled" type="checkbox" />
+          启用
+        </label>
+      </div>
+    </div>
+    <div class="traffic-setting">
+      <div>
+        <div class="traffic-setting-title">重标定权重 OCR</div>
+        <div class="traffic-setting-sub">范围 0.00-1.00</div>
+      </div>
+      <div class="system-config-field">
+        <input id="traffic-worker-ocr-recal-w-ocr" class="input" type="number" min="0" max="1" step="0.01" />
+      </div>
+    </div>
+    <div class="traffic-setting">
+      <div>
+        <div class="traffic-setting-title">重标定权重 检测</div>
+        <div class="traffic-setting-sub">范围 0.00-1.00</div>
+      </div>
+      <div class="system-config-field">
+        <input id="traffic-worker-ocr-recal-w-det" class="input" type="number" min="0" max="1" step="0.01" />
+      </div>
+    </div>
+    <div class="traffic-setting">
+      <div>
+        <div class="traffic-setting-title">重标定权重 关联</div>
+        <div class="traffic-setting-sub">范围 0.00-1.00</div>
+      </div>
+      <div class="system-config-field">
+        <input id="traffic-worker-ocr-recal-w-assoc" class="input" type="number" min="0" max="1" step="0.01" />
+      </div>
+    </div>
+    <div class="traffic-setting">
+      <div>
+        <div class="traffic-setting-title">重标定权重 画质</div>
+        <div class="traffic-setting-sub">范围 0.00-1.00</div>
+      </div>
+      <div class="system-config-field">
+        <input id="traffic-worker-ocr-recal-w-quality" class="input" type="number" min="0" max="1" step="0.01" />
+      </div>
+    </div>
+    <div class="traffic-setting">
+      <div>
+        <div class="traffic-setting-title">最小画质阈值</div>
+        <div class="traffic-setting-sub">重标定启用时有效，范围 0.00-1.00</div>
+      </div>
+      <div class="system-config-field">
+        <input id="traffic-worker-ocr-recal-min-quality" class="input" type="number" min="0" max="1" step="0.01" />
+      </div>
+    </div>
+  </div>
+  <div class="form-actions system-config-actions">
+    <button type="button" class="btn btn-outline" id="traffic-worker-reload">刷新配置</button>
+    <button type="button" class="btn btn-primary" id="traffic-worker-save">保存配置</button>
+  </div>
+  <div class="system-config-tip" id="traffic-worker-tip">正在加载交通 Worker 配置...</div>
+</section>
+
+<section class="card">
+  <div class="card-title">环境 Worker 配置</div>
+  <div id="environment-worker-form" class="traffic-settings">
+    <div class="traffic-setting">
+      <div>
+        <div class="traffic-setting-title">SAHI 切片检测</div>
+        <div class="traffic-setting-sub">小目标增强检测（火焰/烟雾）</div>
+      </div>
+      <div class="system-config-field system-config-field-check">
+        <label class="map-control-item">
+          <input id="environment-worker-sahi-enabled" type="checkbox" />
+          启用
+        </label>
+      </div>
+    </div>
+    <div class="traffic-setting">
+      <div>
+        <div class="traffic-setting-title">SAHI 切片高度</div>
+        <div class="traffic-setting-sub">像素范围 160-1600</div>
+      </div>
+      <div class="system-config-field">
+        <input id="environment-worker-sahi-slice-height" class="input" type="number" min="160" max="1600" step="1" />
+      </div>
+    </div>
+    <div class="traffic-setting">
+      <div>
+        <div class="traffic-setting-title">SAHI 切片宽度</div>
+        <div class="traffic-setting-sub">像素范围 160-1600</div>
+      </div>
+      <div class="system-config-field">
+        <input id="environment-worker-sahi-slice-width" class="input" type="number" min="160" max="1600" step="1" />
+      </div>
+    </div>
+    <div class="traffic-setting">
+      <div>
+        <div class="traffic-setting-title">SAHI 纵向重叠比</div>
+        <div class="traffic-setting-sub">范围 0.05-0.60</div>
+      </div>
+      <div class="system-config-field">
+        <input id="environment-worker-sahi-overlap-height" class="input" type="number" min="0.05" max="0.6" step="0.01" />
+      </div>
+    </div>
+    <div class="traffic-setting">
+      <div>
+        <div class="traffic-setting-title">SAHI 横向重叠比</div>
+        <div class="traffic-setting-sub">范围 0.05-0.60</div>
+      </div>
+      <div class="system-config-field">
+        <input id="environment-worker-sahi-overlap-width" class="input" type="number" min="0.05" max="0.6" step="0.01" />
+      </div>
+    </div>
+  </div>
+  <div class="form-actions system-config-actions">
+    <button type="button" class="btn btn-outline" id="environment-worker-reload">刷新配置</button>
+    <button type="button" class="btn btn-primary" id="environment-worker-save">保存配置</button>
+  </div>
+  <div class="system-config-tip" id="environment-worker-tip">正在加载环境 Worker 配置...</div>
+</section>
+
+<section class="card">
+  <div class="card-title">上报链路安全诊断</div>
+  <div class="form-actions system-config-actions system-security-actions">
+    <button type="button" class="btn btn-outline" id="ingest-security-check">一键健康检查</button>
+    <span class="traffic-badge info" id="ingest-security-overall-badge">待检查</span>
+  </div>
+  <div class="system-security-grid">
+    <div class="system-security-panel">
+      <div class="traffic-setting-title">只读配置（脱敏）</div>
+      <div class="system-security-readonly" id="ingest-security-readonly">--</div>
+    </div>
+    <div class="system-security-panel">
+      <div class="traffic-setting-title">检查结果</div>
+      <ul class="system-security-checks" id="ingest-security-checks">
+        <li class="system-security-check-item">尚未检查</li>
+      </ul>
+      <div class="system-security-history-header">
+        <span class="traffic-setting-title">最近检查</span>
+        <div class="system-security-history-tools">
+          <label class="map-control-item">
+            <input type="checkbox" id="ingest-security-history-issues-only" />
+            仅看问题项
+          </label>
+          <select id="ingest-security-history-filter" class="input">
+            <option value="all">全部</option>
+            <option value="pass">通过</option>
+            <option value="warn">警告</option>
+            <option value="fail">失败</option>
+          </select>
+          <button type="button" class="btn btn-outline btn-sm" id="ingest-security-history-refresh">刷新</button>
+        </div>
+      </div>
+      <ul class="system-security-history" id="ingest-security-history">
+        <li class="system-security-history-item empty">尚无检查记录</li>
+      </ul>
+      <div class="system-security-history-footer">
+        <button type="button" class="btn btn-outline btn-sm" id="ingest-security-history-more">加载更多</button>
+      </div>
+    </div>
+  </div>
+  <div class="system-config-tip" id="ingest-security-tip">点击“一键健康检查”开始诊断</div>
+</section>
+{% endblock %}

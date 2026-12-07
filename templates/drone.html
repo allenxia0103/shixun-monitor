@@ -1,0 +1,297 @@
+﻿{% extends "base.html" %}
+
+{% block body_data %}drone{% endblock %}
+{% block page_title %}无人机调度{% endblock %}
+{% block page_subtitle %}飞行轨迹、告警联动与实时画面{% endblock %}
+
+{% block content %}
+<section class="card">
+  <div class="drone-toolbar">
+    <div class="card-title">设备与控制</div>
+    <div class="drone-toolbar-actions">
+      <select id="drone-device-select" class="input">
+        <option value="">选择无人机</option>
+      </select>
+      <button id="drone-manage-add-btn" class="btn btn-primary" type="button">新增</button>
+      <button id="drone-manage-edit-btn" class="btn btn-outline" type="button">编辑</button>
+      <button id="drone-manage-delete-btn" class="btn btn-outline" type="button">删除</button>
+      <button id="drone-refresh-btn" class="btn btn-outline" type="button">刷新轨迹</button>
+      <button id="drone-simulate-btn" class="btn btn-outline" type="button">模拟轨迹</button>
+      <select id="drone-scene-select" class="input drone-scene-select">
+        <option value="fire">火情视频 + 火情告警</option>
+        <option value="intrusion">入侵视频 + 入侵告警</option>
+        <option value="traffic">交通视频 + 交通告警</option>
+      </select>
+      <button id="drone-scene-apply-btn" class="btn btn-outline" type="button">切换场景</button>
+    </div>
+  </div>
+  <div class="drone-status-grid">
+    <div class="drone-status-item">
+      <span class="label">状态</span>
+      <span id="drone-status" class="badge">--</span>
+    </div>
+    <div class="drone-status-item">
+      <span class="label">电量</span>
+      <span id="drone-battery">--</span>
+    </div>
+    <div class="drone-status-item">
+      <span class="label">飞手</span>
+      <span id="drone-pilot">--</span>
+    </div>
+    <div class="drone-status-item">
+      <span class="label">最近心跳</span>
+      <span id="drone-last-seen">--</span>
+    </div>
+  </div>
+</section>
+
+<section class="grid two-columns drone-main-grid">
+  <div class="card">
+    <div class="card-title">实时画面</div>
+    <div class="video-panel drone-video-panel">
+      <div class="video-meta" id="drone-player-title">未选择无人机</div>
+      <video id="drone-player" class="video-player" controls muted playsinline></video>
+      <img id="drone-mjpeg" class="video-mjpeg" alt="无人机实时画面" />
+      <div class="video-tip" id="drone-player-tip">暂无可播放视频流</div>
+    </div>
+    <div class="drone-stream-meta" id="drone-stream-meta">流地址：--</div>
+    <div class="drone-stream-stats" id="drone-stream-stats">
+      <span class="drone-stream-pill">模式 <b id="drone-stream-mode">--</b></span>
+      <span class="drone-stream-pill">状态 <b id="drone-stream-state">--</b></span>
+      <span class="drone-stream-pill">AI检测 <b id="drone-stream-ai">待机</b></span>
+      <span class="drone-stream-pill">分辨率 <b id="drone-stream-resolution">--</b></span>
+      <span class="drone-stream-pill">缓冲 <b id="drone-stream-buffer">--</b></span>
+      <span class="drone-stream-pill">延迟 <b id="drone-stream-latency">--</b></span>
+      <span class="drone-stream-pill">FPS <b id="drone-stream-fps">--</b></span>
+      <span class="drone-stream-pill">掉帧率 <b id="drone-stream-dropped">--</b></span>
+    </div>
+    <div class="drone-stream-debug" id="drone-stream-ai-debug">AI调试：--</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">无人机视角告警</div>
+    <div class="drone-alert-toolbar">
+      <label class="drone-alert-radius-label">
+        <span class="drone-alert-label-text">联动半径</span>
+        <select id="drone-alert-radius" class="input">
+          <option value="500">500m</option>
+          <option value="1000">1km</option>
+          <option value="2500" selected>2.5km</option>
+          <option value="5000">5km</option>
+        </select>
+      </label>
+      <label class="drone-alert-radius-label">
+        <span class="drone-alert-label-text">自动刷新</span>
+        <select id="drone-alert-refresh-interval" class="input">
+          <option value="0">关闭</option>
+          <option value="3000">3秒</option>
+          <option value="5000" selected>5秒</option>
+          <option value="10000">10秒</option>
+        </select>
+      </label>
+      <label class="drone-alert-radius-label">
+        <span class="drone-alert-label-text">分组方式</span>
+        <select id="drone-alert-group-by" class="input">
+          <option value="none">不分组</option>
+          <option value="type" selected>按事件类型</option>
+          <option value="level">按告警等级</option>
+        </select>
+      </label>
+      <button id="drone-alert-refresh-btn" class="btn btn-outline drone-alert-refresh-btn" type="button">刷新告警</button>
+      <label class="drone-alert-autofocus">
+        <input id="drone-alert-autofocus" type="checkbox" checked />
+        <span>自动聚焦新告警</span>
+      </label>
+    </div>
+    <div id="drone-alert-refresh-status" class="drone-alert-refresh-status">自动刷新：5秒</div>
+    <div class="drone-alert-batch-toolbar">
+      <label class="drone-alert-select-all">
+        <input id="drone-alert-select-all" type="checkbox" />
+        全选当前列表
+      </label>
+      <span id="drone-alert-selected-count" class="drone-alert-selected-count">已选 0 条</span>
+      <button id="drone-alert-batch-confirm" class="btn btn-outline" type="button">批量确认</button>
+      <button id="drone-alert-batch-false" class="btn btn-outline" type="button">批量误报</button>
+      <button id="drone-alert-batch-delete" class="btn btn-outline" type="button">批量删除</button>
+    </div>
+    <div class="drone-alert-config" id="drone-alert-config-panel">
+      <label>
+        最小置信度
+        <input id="drone-alert-min-conf" class="input" type="number" min="0.01" max="0.99" step="0.01" />
+      </label>
+      <label>
+        连续命中
+        <input id="drone-alert-min-hits" class="input" type="number" min="1" max="12" step="1" />
+      </label>
+      <label>
+        判稳窗口(秒)
+        <input id="drone-alert-hit-window" class="input" type="number" min="1" max="120" step="1" />
+      </label>
+      <label>
+        冷却(秒)
+        <input id="drone-alert-cooldown" class="input" type="number" min="1" max="3600" step="1" />
+      </label>
+      <button id="drone-alert-config-save" class="btn btn-outline" type="button">保存规则</button>
+      <button id="drone-alert-config-reset" class="btn btn-outline" type="button">重置默认</button>
+      <span id="drone-alert-config-tip" class="drone-alert-config-tip">告警规则加载中...</span>
+    </div>
+    <div id="drone-alert-live-banner" class="drone-alert-live-banner hidden"></div>
+    <div id="drone-alert-list" class="drone-alert-list">
+      <div class="drone-telemetry-empty">暂无联动告警</div>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="drone-map-header">
+    <div class="card-title">GPS 轨迹地图</div>
+    <div id="drone-map-tip" class="metric-desc">等待轨迹数据</div>
+  </div>
+
+  <div id="drone-command-bar" class="drone-command-bar is-idle">
+    <span class="drone-command-dot" aria-hidden="true"></span>
+    <span id="drone-command-text" class="drone-command-text">指令状态：--</span>
+    <span id="drone-command-meta" class="drone-command-meta">暂无回执</span>
+  </div>
+  <div class="drone-command-actions">
+    <button id="drone-command-retry-btn" class="btn btn-outline" type="button" disabled>重试失败指令</button>
+  </div>
+
+  <div class="drone-console-toolbar">
+    <button id="drone-waypoint-toggle" class="btn btn-outline" type="button">添加航点</button>
+    <button id="drone-waypoint-clear" class="btn btn-outline" type="button">清空航点</button>
+    <button id="drone-waypoint-save" class="btn btn-outline" type="button">保存航线</button>
+    <button id="drone-rtl-btn" class="btn btn-primary" type="button">返航</button>
+    <button id="drone-nofly-toggle" class="btn btn-outline" type="button">绘制禁飞区</button>
+    <button id="drone-nofly-finish" class="btn btn-outline" type="button">完成禁飞区</button>
+    <button id="drone-nofly-clear" class="btn btn-outline" type="button">清空禁飞区</button>
+    <button id="drone-nofly-save" class="btn btn-outline" type="button">保存禁飞区</button>
+  </div>
+  <div id="drone-console-meta" class="drone-console-meta">航点：0 · 禁飞区：0</div>
+
+  <div class="drone-playback">
+    <button id="drone-playback-toggle" class="btn btn-outline" type="button">开始回放</button>
+    <button id="drone-playback-live" class="btn btn-outline" type="button">返回实时</button>
+    <label class="drone-playback-speed-label">
+      回放速度
+      <select id="drone-playback-speed" class="input">
+        <option value="0.5">0.5x</option>
+        <option value="1" selected>1x</option>
+        <option value="2">2x</option>
+        <option value="4">4x</option>
+      </select>
+    </label>
+    <div class="drone-playback-range">
+      <span id="drone-playback-start">--</span>
+      <input id="drone-playback-slider" type="range" min="0" max="0" value="0" />
+      <span id="drone-playback-end">--</span>
+    </div>
+    <span id="drone-playback-current" class="drone-playback-current">--</span>
+  </div>
+
+  <div class="drone-command-history">
+    <div class="drone-command-history-title">命令历史（最近20条）</div>
+    <div class="drone-command-history-controls">
+      <select id="drone-command-history-status" class="input">
+        <option value="">全部状态</option>
+        <option value="dispatched">已下发</option>
+        <option value="running">执行中</option>
+        <option value="success">已完成</option>
+        <option value="failed">失败</option>
+      </select>
+      <select id="drone-command-history-type" class="input">
+        <option value="">全部类型</option>
+      </select>
+      <button id="drone-command-history-export-btn" class="btn btn-outline" type="button">导出CSV</button>
+    </div>
+    <div id="drone-command-history-list" class="drone-command-history-list">
+      <div class="drone-telemetry-empty">暂无命令历史</div>
+    </div>
+  </div>
+
+  <div
+    id="drone-map"
+    class="map"
+    data-amap-key="{{ amap_key|default:'' }}"
+    data-amap-security-js-code="{{ amap_security_js_code|default:'' }}"
+    data-force-fallback="{% if map_force_fallback %}1{% else %}0{% endif %}"
+  ></div>
+</section>
+
+<section class="card">
+  <div class="card-title">最近遥测</div>
+  <div id="drone-telemetry-list" class="drone-telemetry-list">
+    <div class="drone-telemetry-empty">暂无遥测数据</div>
+  </div>
+</section>
+
+<div id="drone-modal" class="modal hidden">
+  <div class="modal-content device-modal">
+    <span id="drone-modal-close" class="modal-close">×</span>
+    <div id="drone-modal-title" class="card-title">新增无人机</div>
+    <div id="drone-form-error" class="auth-error hidden"></div>
+    <form id="drone-form" class="form-grid">
+      <input type="hidden" id="drone-internal-id" />
+      <div>
+        <label class="auth-label">无人机编号</label>
+        <input id="drone-device-id" class="input" placeholder="例如：DRN-001" required />
+      </div>
+      <div>
+        <label class="auth-label">无人机名称</label>
+        <input id="drone-name" class="input" placeholder="例如：巡检无人机-1" required />
+      </div>
+      <div>
+        <label class="auth-label">状态</label>
+        <select id="drone-status-field" class="input">
+          <option value="online">在线</option>
+          <option value="offline">离线</option>
+          <option value="fault">故障</option>
+        </select>
+      </div>
+      <div>
+        <label class="auth-label">辖区</label>
+        <select id="drone-region-field" class="input">
+          <option value="">未绑定辖区</option>
+        </select>
+      </div>
+      <div>
+        <label class="auth-label">飞手</label>
+        <input id="drone-pilot-field" class="input" placeholder="值班飞手姓名" />
+      </div>
+      <div>
+        <label class="auth-label">视频流地址</label>
+        <input id="drone-stream-field" class="input" placeholder="http://127.0.0.1/live/drone.m3u8" />
+      </div>
+      <div>
+        <label class="auth-label">Home 经度</label>
+        <input id="drone-home-lng-field" class="input" placeholder="116.397428" />
+      </div>
+      <div>
+        <label class="auth-label">Home 纬度</label>
+        <input id="drone-home-lat-field" class="input" placeholder="39.909230" />
+      </div>
+      <div>
+        <label class="auth-label">电量(%)</label>
+        <input id="drone-battery-field" class="input" placeholder="85.0" />
+      </div>
+      <div class="form-actions">
+        <button type="submit" id="drone-form-submit" class="btn btn-primary">保存</button>
+        <button type="button" id="drone-form-cancel" class="btn btn-outline">取消</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if amap_key and amap_key != "YOUR_AMAP_KEY" and amap_security_js_code %}
+<script>
+  window._AMapSecurityConfig = {
+    securityJsCode: "{{ amap_security_js_code }}"
+  };
+</script>
+{% endif %}
+{% if amap_key and amap_key != "YOUR_AMAP_KEY" %}
+<script src="/api/amap/js-sdk/?v=2.0"></script>
+{% endif %}
+{% endblock %}

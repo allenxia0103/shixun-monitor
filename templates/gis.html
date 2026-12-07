@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block body_data %}gis{% endblock %}
+{% block page_title %}GIS 调度{% endblock %}
+{% block page_subtitle %}按辖区与警种分级展示与调度{% endblock %}
+
+{% block content %}
+<section class="card">
+  <div class="gis-toolbar">
+    <div class="card-title">地图调度</div>
+    <div class="gis-search-panel">
+      <div class="gis-search-row">
+        <input
+          id="gis-location-search-input"
+          class="input"
+          type="text"
+          placeholder="输入设备编号，如 CAM-001"
+          autocomplete="off"
+        />
+        <button id="gis-location-search-btn" class="btn btn-primary" type="button">定位</button>
+      </div>
+    </div>
+  </div>
+  <div class="map-wrapper">
+    <div id="gis-location-toast" class="gis-location-toast hidden" aria-live="polite"></div>
+    <div
+      id="map"
+      class="map"
+      data-amap-key="{{ amap_key|default:'' }}"
+      data-amap-security-js-code="{{ amap_security_js_code|default:'' }}"
+      data-force-fallback="{% if map_force_fallback %}1{% else %}0{% endif %}"
+    ></div>
+    <button
+      id="gis-controls-toggle"
+      class="map-controls-toggle"
+      type="button"
+      aria-controls="gis-map-controls"
+      aria-expanded="false"
+    >
+      图层与筛选
+    </button>
+    <div id="gis-map-controls" class="map-controls is-collapsed">
+      <div class="map-controls-title">图层与筛选</div>
+      <label class="map-control-item">
+        <input type="checkbox" id="gis-toggle-traffic" /> 实时路况
+      </label>
+      <label class="map-control-item">
+        <input type="checkbox" id="gis-toggle-satellite" /> 卫星底图
+      </label>
+      <label class="map-control-item">
+        <input type="checkbox" id="gis-toggle-place" checked /> 地名标注
+      </label>
+      <label class="map-control-item">
+        <input type="checkbox" id="gis-toggle-boundary" checked /> 行政区划边界
+      </label>
+      <label class="map-control-item">
+        <input type="checkbox" id="gis-toggle-labels" checked /> 设备标签
+      </label>
+      <label class="map-control-item">
+        <input type="checkbox" id="gis-toggle-alerts" checked /> 告警热区
+      </label>
+      <select id="gis-filter-status" class="input">
+        <option value="">全部状态</option>
+        <option value="online">在线</option>
+        <option value="offline">离线</option>
+        <option value="fault">故障</option>
+      </select>
+      <select id="gis-filter-region" class="input">
+        <option value="">全部辖区</option>
+      </select>
+      <select id="gis-filter-police" class="input">
+        <option value="">全部警种</option>
+      </select>
+      <select id="gis-filter-scope" class="input">
+        <option value="all">全部告警</option>
+        <option value="traffic">交通分析</option>
+        <option value="environment">环境分析</option>
+        <option value="personnel">人员分析</option>
+      </select>
+      <select id="gis-filter-level" class="input">
+        <option value="">全部等级</option>
+        <option value="3">紧急</option>
+        <option value="2">重要</option>
+        <option value="1">一般</option>
+      </select>
+      <select id="gis-filter-window" class="input">
+        <option value="1h">最近 1 小时</option>
+        <option value="6h">最近 6 小时</option>
+        <option value="24h" selected>最近 24 小时</option>
+        <option value="7d">最近 7 天</option>
+      </select>
+      <div id="gis-alert-summary" class="gis-alert-summary">告警热区：最近 24 小时 0 条</div>
+      <button id="gis-refresh-alerts" class="btn btn-outline">刷新告警层</button>
+      <button id="gis-fit" class="btn btn-outline">自动缩放</button>
+    </div>
+  </div>
+  <div class="map-legend">
+    <span class="dot online"></span> 在线
+    <span class="dot offline"></span> 离线
+    <span class="dot warning"></span> 故障
+    <span class="dot alert-major"></span> 重要告警
+    <span class="dot alert-urgent"></span> 紧急告警
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+{% if amap_key and amap_key != "YOUR_AMAP_KEY" and amap_security_js_code %}
+<script>
+  window._AMapSecurityConfig = {
+    securityJsCode: "{{ amap_security_js_code }}"
+  };
+</script>
+{% endif %}
+{% if amap_key and amap_key != "YOUR_AMAP_KEY" %}
+<script src="/api/amap/js-sdk/?v=2.0&plugin=AMap.AutoComplete,AMap.Geocoder,AMap.PlaceSearch,AMap.DistrictSearch"></script>
+{% endif %}
+{% endblock %}

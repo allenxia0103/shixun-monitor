@@ -1,0 +1,472 @@
+﻿{% extends "base.html" %}
+
+{% block title %}人员分析{% endblock %}
+{% block body_data %}personnel{% endblock %}
+{% block page_title %}人员分析{% endblock %}
+{% block page_subtitle %}人脸识别 · 进出统计 · 摔倒检测{% endblock %}
+
+{% block content %}
+<div class="traffic-layout">
+  <form method="get" class="traffic-filters personnel-filters">
+    <div class="traffic-filter">
+      <label>设备</label>
+      <select name="device_id">
+        <option value="">全部设备</option>
+        {% for item in filter_devices %}
+          <option value="{{ item.device_id }}" {% if filter_device_id == item.device_id %}selected{% endif %}>
+            {{ item.name|default:item.device_id }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="traffic-filter">
+      <label>人员</label>
+      <input type="text" name="person_keyword" value="{{ filter_person_keyword|default:'' }}" placeholder="姓名 / ID / 工号" />
+    </div>
+    <div class="traffic-filter">
+      <label>融合身份ID</label>
+      <input type="text" name="identity_keyword" value="{{ filter_identity_keyword|default:'' }}" placeholder="例如 PID-000123" />
+    </div>
+    <div class="traffic-filter">
+      <label>事件类型</label>
+      <select name="event_type">
+        <option value="" {% if not filter_event_type %}selected{% endif %}>全部</option>
+        <option value="face" {% if filter_event_type == 'face' %}selected{% endif %}>人脸识别</option>
+        <option value="entry" {% if filter_event_type == 'entry' %}selected{% endif %}>进入</option>
+        <option value="exit" {% if filter_event_type == 'exit' %}selected{% endif %}>离开</option>
+        <option value="fall" {% if filter_event_type == 'fall' %}selected{% endif %}>摔倒告警</option>
+        <option value="crowd" {% if filter_event_type == 'crowd' %}selected{% endif %}>人员聚集</option>
+        <option value="intrusion" {% if filter_event_type == 'intrusion' %}selected{% endif %}>区域入侵</option>
+      </select>
+    </div>
+    <div class="traffic-filter">
+      <label>最小融合分</label>
+      <select name="min_fused_score">
+        <option value="" {% if not filter_min_fused_score %}selected{% endif %}>不限</option>
+        <option value="0.50" {% if filter_min_fused_score == '0.50' %}selected{% endif %}>0.50+</option>
+        <option value="0.60" {% if filter_min_fused_score == '0.60' %}selected{% endif %}>0.60+</option>
+        <option value="0.70" {% if filter_min_fused_score == '0.70' %}selected{% endif %}>0.70+</option>
+        <option value="0.80" {% if filter_min_fused_score == '0.80' %}selected{% endif %}>0.80+</option>
+        <option value="0.90" {% if filter_min_fused_score == '0.90' %}selected{% endif %}>0.90+</option>
+      </select>
+    </div>
+    <div class="traffic-filter">
+      <label>开始时间</label>
+      <input type="date" name="start" value="{{ filter_start|default:'' }}" />
+    </div>
+    <div class="traffic-filter">
+      <label>结束时间</label>
+      <input type="date" name="end" value="{{ filter_end|default:'' }}" />
+    </div>
+    <div class="traffic-filter personnel-filter-actions">
+      <label>操作</label>
+      <div class="personnel-filter-actions-row">
+        <div class="personnel-filter-buttons">
+          <button class="btn btn-primary" type="submit">筛选</button>
+          <a class="btn btn-outline" href="/personnel/">重置</a>
+        </div>
+        <label class="personnel-fusion-only">
+          <input type="checkbox" name="has_fusion" value="1" {% if filter_has_fusion %}checked{% endif %} />
+          仅看融合事件
+        </label>
+      </div>
+    </div>
+  </form>
+
+  <section class="traffic-kpis">
+    <div class="traffic-kpi">
+      <div class="traffic-kpi-title">今日识别人数</div>
+      <div class="traffic-kpi-value"><span id="personnel-recognized-today">{{ face_today_count|default:0 }}</span> 人</div>
+      <div class="traffic-kpi-sub">最近 1 小时 <span id="personnel-recognized-hour">{{ face_last_hour_count|default:0 }}</span></div>
+      <div class="traffic-kpi-trend {% if face_trend > 0 %}up{% elif face_trend < 0 %}down{% endif %}">
+        {% if face_trend > 0 %}+{% endif %}{{ face_trend|default:0 }}%
+      </div>
+    </div>
+    <div class="traffic-kpi">
+      <div class="traffic-kpi-title">进出统计</div>
+      <div class="traffic-kpi-value">进 {{ entry_today_count|default:0 }} / 出 {{ exit_today_count|default:0 }}</div>
+      <div class="traffic-kpi-sub">高峰 {{ entry_peak_window|default:"--" }}</div>
+      <div class="traffic-kpi-trend">实时</div>
+    </div>
+    <div class="traffic-kpi warn">
+      <div class="traffic-kpi-title">摔倒告警</div>
+      <div class="traffic-kpi-value">{{ fall_today_count|default:0 }} 起</div>
+      <div class="traffic-kpi-sub">最近 1 小时 {{ fall_last_hour_count|default:0 }}</div>
+      <div class="traffic-kpi-trend {% if fall_trend > 0 %}up{% elif fall_trend < 0 %}down{% endif %}">
+        {% if fall_trend > 0 %}+{% endif %}{{ fall_trend|default:0 }}%
+      </div>
+    </div>
+    <div class="traffic-kpi">
+      <div class="traffic-kpi-title">画面总人数</div>
+      <div class="traffic-kpi-value"><span id="personnel-live-count">{{ live_person_count|default:0 }}</span> 人</div>
+      <div class="traffic-kpi-sub">当前画面实时统计</div>
+      <div class="traffic-kpi-trend" id="personnel-live-sync">同步中</div>
+    </div>
+  </section>
+
+  <section class="traffic-hero">
+    <div class="traffic-hero-left">
+      <div class="traffic-live">
+        <div class="traffic-live-header">
+          <span class="traffic-pill">监测画面</span>
+          <span class="traffic-status">在线</span>
+          <span class="traffic-live-meta">{{ personnel_device_name|default:"camera01" }} · 640x480</span>
+        </div>
+        <div class="traffic-live-frame">
+          <div
+            id="personnel-stream-meta"
+            data-url="{{ personnel_stream_url|default:'' }}"
+            data-primary="{{ personnel_overlay_stream_url|default:'/api/personnel/overlay/stream/' }}"
+            data-fallback="{{ personnel_stream_url|default:'' }}"
+            data-capture="{{ personnel_overlay_capture_url|default:'/api/personnel/overlay/capture/' }}"
+            data-live-api="{{ personnel_live_api|default:'/api/personnel/live/' }}"
+          ></div>
+          {% if personnel_overlay_stream_url or personnel_stream_url or personnel_overlay_capture_url %}
+            <video id="personnel-player" class="video-player" muted playsinline></video>
+            <img id="personnel-mjpeg" class="video-mjpeg" alt="人员检测视频流" />
+            <div class="video-tip" id="personnel-player-tip">正在连接视频流...</div>
+          {% else %}
+            <div class="traffic-live-placeholder">暂无可用视频流</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="traffic-panel personnel-stream-panel stream-panel">
+        <div class="traffic-panel-header">
+          <div>
+            <div class="traffic-panel-title">人员识别流</div>
+            <div class="traffic-panel-sub">
+              人脸识别与融合身份联动 · 覆盖 {{ personnel_fusion_cov_pct|default:0 }}%
+              · 平均分 {{ personnel_fusion_avg_score|default:"--" }}
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary js-export-events" data-scope="personnel">导出记录</button>
+        </div>
+        <div class="traffic-list">
+          {% if recent_events %}
+            {% for item in recent_events %}
+              <div class="traffic-list-item">
+                <div class="traffic-tag">{{ item.display_type|default:"事件" }}</div>
+                <div class="traffic-list-main">
+                  <div class="traffic-list-title">
+                    {{ item.object_label|default:item.behavior_label|default:item.display_type|default:"—" }}
+                  </div>
+                  <div class="traffic-list-sub">
+                    {{ item.device.name }} · 置信度 {{ item.confidence|default:item.object_confidence|default:"-" }}
+                    {% if item.identity_display %} · 身份 {{ item.identity_display }}{% endif %}
+                    {% if item.has_fusion_score %} · 融合 {{ item.fusion_score|floatformat:2 }}{% endif %}
+                    {% if item.gait_window_frames %} · 序列 {{ item.gait_frames_collected }}/{{ item.gait_window_frames }}{% endif %}
+                  </div>
+                </div>
+                <div class="traffic-list-meta">
+                  {{ item.occurred_at|date:"H:i:s" }}
+                  {% if item.id %}
+                    · <a
+                      href="/api/events/{{ item.id }}/snapshot/annotated/"
+                      target="_blank"
+                      rel="noopener"
+                    >查看</a>
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="traffic-list-empty">暂无识别数据</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="traffic-hero-right">
+      <div class="traffic-panel">
+        <div class="traffic-panel-header">
+          <div>
+            <div class="traffic-panel-title">今日概览</div>
+            <div class="traffic-panel-sub">异常与通行占比</div>
+          </div>
+        </div>
+        <div class="traffic-overview">
+          <div class="traffic-donut" style="{{ personnel_donut_style|default:'' }}">
+            <div class="traffic-donut-core">
+              <div class="traffic-donut-label">异常</div>
+              <div class="traffic-donut-value">{{ personnel_abnormal_pct|default:0 }}%</div>
+            </div>
+          </div>
+          <div class="traffic-overview-info">
+            <div class="traffic-overview-item">
+              <span class="dot info"></span>
+              <span>正常通行 {{ personnel_normal_pct|default:0 }}%</span>
+            </div>
+            <div class="traffic-overview-item">
+              <span class="dot warn"></span>
+              <span>摔倒 {{ personnel_fall_pct|default:0 }}%</span>
+            </div>
+            <div class="traffic-overview-item">
+              <span class="dot danger"></span>
+              <span>异常停留 {{ personnel_stay_abnormal_pct|default:0 }}%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="traffic-panel">
+        <div class="traffic-panel-header">
+          <div>
+            <div class="traffic-panel-title">告警等级</div>
+            <div class="traffic-panel-sub">紧急 · 重要 · 一般</div>
+          </div>
+        </div>
+        <div class="traffic-levels">
+          <div class="traffic-level urgent">
+            <span>紧急</span>
+            <strong>{{ level_urgent|default:0 }}</strong>
+          </div>
+          <div class="traffic-level major">
+            <span>重要</span>
+            <strong>{{ level_major|default:0 }}</strong>
+          </div>
+          <div class="traffic-level minor">
+            <span>一般</span>
+            <strong>{{ level_minor|default:0 }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="traffic-panel">
+        <div class="traffic-panel-header">
+          <div>
+            <div class="traffic-panel-title">策略与阈值</div>
+            <div class="traffic-panel-sub">识别与告警规则</div>
+          </div>
+        </div>
+        <div class="traffic-settings">
+          <div class="traffic-setting">
+            <div>
+              <div class="traffic-setting-title">摔倒告警</div>
+              <div class="traffic-setting-sub">模式 {{ personnel_fall_mode|upper }} · 连续异常姿态判定</div>
+            </div>
+            <span class="traffic-badge">已启用</span>
+          </div>
+          <div class="traffic-setting">
+            <div>
+              <div class="traffic-setting-title">运行状态</div>
+              <div class="traffic-setting-sub" id="personnel-runtime-freshness">最近事件 --</div>
+            </div>
+            <span class="traffic-badge info" id="personnel-runtime-status">未知</span>
+          </div>
+          <div class="traffic-setting">
+            <div>
+              <div class="traffic-setting-title">模型版本（运行态）</div>
+              <div class="traffic-setting-sub" id="personnel-runtime-model-sub">
+                {{ personnel_model_meta.model_name }} · pose {{ pose_model_meta.model_name }}
+              </div>
+            </div>
+            <span class="traffic-badge" id="personnel-runtime-profile">{{ personnel_model_meta.profile }}</span>
+          </div>
+          <div class="traffic-setting">
+            <div>
+              <div class="traffic-setting-title">融合状态（运行态）</div>
+              <div class="traffic-setting-sub" id="personnel-runtime-fusion-sub">
+                ReID {% if personnel_reid_enabled %}ON{% else %}OFF{% endif %}
+                · Gait {% if personnel_gait_enabled %}ON{% else %}OFF{% endif %}
+                · 阈值 {{ personnel_fusion_threshold|floatformat:2 }}
+              </div>
+            </div>
+            <span class="traffic-badge" id="personnel-runtime-fusion">融合中</span>
+          </div>
+          <div class="traffic-setting">
+            <div>
+              <div class="traffic-setting-title">人员检测 CNN</div>
+              <div class="traffic-setting-sub">
+                {{ personnel_model_meta.model_name }} · conf {{ personnel_model_meta.conf|default:"-" }} · imgsz {{ personnel_model_meta.imgsz|default:"-" }}
+              </div>
+            </div>
+            <span class="traffic-badge">{{ personnel_model_meta.profile }}</span>
+          </div>
+          <div class="traffic-setting">
+            <div>
+              <div class="traffic-setting-title">姿态模型</div>
+              <div class="traffic-setting-sub">
+                {{ pose_model_meta.model_name }} · conf {{ pose_model_meta.conf|default:"-" }} · imgsz {{ pose_model_meta.imgsz|default:"-" }}
+              </div>
+            </div>
+            <span class="traffic-badge">{{ pose_model_meta.profile }}</span>
+          </div>
+          <div class="traffic-setting">
+            <div>
+              <div class="traffic-setting-title">图像增强链路</div>
+              <div class="traffic-setting-sub">{{ personnel_image_pipeline|default:"gamma,clahe,denoise,sharpen" }}</div>
+            </div>
+            <span class="traffic-badge {% if not personnel_image_enhance %}warning{% endif %}">
+              {% if personnel_image_enhance %}已启用{% else %}已关闭{% endif %}
+            </span>
+          </div>
+          <div class="traffic-setting">
+            <div>
+              <div class="traffic-setting-title">多信息融合</div>
+              <div class="traffic-setting-sub">
+                ReID {% if personnel_reid_enabled %}ON{% else %}OFF{% endif %}
+                · Gait {% if personnel_gait_enabled %}ON{% else %}OFF{% endif %}
+                · 阈值 {{ personnel_fusion_threshold|floatformat:2 }}
+                · 身份数 {{ personnel_identity_count|default:0 }}
+              </div>
+            </div>
+            <span class="traffic-badge">融合中</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="traffic-lower">
+    <div class="traffic-panel">
+      <div class="traffic-panel-header">
+        <div>
+          <div class="traffic-panel-title">人流趋势</div>
+          <div class="traffic-panel-sub">实时进出与峰值分析</div>
+        </div>
+      </div>
+      <div class="traffic-chart">
+        {% if personnel_trend_points %}
+          {% for point in personnel_trend_points %}
+            <div
+              class="traffic-chart-bar"
+              style="height: {{ point.height }}%;"
+              title="{{ point.label }} · 进 {{ point.entry }} / 出 {{ point.exit }}"
+            ></div>
+          {% endfor %}
+        {% else %}
+          <div class="traffic-chart-placeholder">暂无趋势数据</div>
+        {% endif %}
+      </div>
+      <div class="traffic-chart-foot">
+        {% if personnel_trend_points %}
+          {% for point in personnel_trend_points %}
+            {% if forloop.first or forloop.counter0 == 3 or forloop.counter0 == 7 or forloop.last %}
+              <span>{{ point.label }}</span>
+            {% endif %}
+          {% endfor %}
+        {% else %}
+          <span>--</span><span>--</span><span>--</span><span>--</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="traffic-panel">
+      <div class="traffic-panel-header">
+        <div>
+          <div class="traffic-panel-title">风险热力</div>
+          <div class="traffic-panel-sub">重点区域异常分布</div>
+        </div>
+        <form method="get" class="traffic-heatmap-filter">
+          <input type="hidden" name="device_id" value="{{ filter_device_id|default:'' }}" />
+          <input type="hidden" name="event_type" value="{{ filter_event_type|default:'' }}" />
+          <input type="hidden" name="person_keyword" value="{{ filter_person_keyword|default:'' }}" />
+          <input type="hidden" name="identity_keyword" value="{{ filter_identity_keyword|default:'' }}" />
+          <input type="hidden" name="min_fused_score" value="{{ filter_min_fused_score|default:'' }}" />
+          <input type="hidden" name="has_fusion" value="{% if filter_has_fusion %}1{% endif %}" />
+          <input type="hidden" name="start" value="{{ filter_start|default:'' }}" />
+          <input type="hidden" name="end" value="{{ filter_end|default:'' }}" />
+          <select name="heatmap_window" onchange="this.form.submit()">
+            <option value="1h" {% if personnel_heatmap_window == "1h" %}selected{% endif %}>近 1 小时</option>
+            <option value="6h" {% if personnel_heatmap_window == "6h" %}selected{% endif %}>近 6 小时</option>
+            <option value="24h" {% if personnel_heatmap_window == "24h" %}selected{% endif %}>近 24 小时</option>
+            <option value="7d" {% if personnel_heatmap_window == "7d" %}selected{% endif %}>近 7 天</option>
+          </select>
+        </form>
+      </div>
+      <div class="traffic-heatmap">
+        {% if personnel_heatmap_points %}
+          {% for point in personnel_heatmap_points %}
+            <div
+              class="traffic-heatmap-dot level-{{ point.level }}"
+              style="top: {{ point.y }}%; left: {{ point.x }}%; width: {{ point.size }}px; height: {{ point.size }}px;"
+              title="{{ point.label }}"
+            ></div>
+          {% endfor %}
+        {% else %}
+          <div class="traffic-live-placeholder">暂无热力数据</div>
+        {% endif %}
+      </div>
+      <div class="traffic-heatmap-legend">
+        <div class="legend-item urgent"><span></span>紧急 {{ personnel_heatmap_urgent|default:0 }}</div>
+        <div class="legend-item major"><span></span>重要 {{ personnel_heatmap_major|default:0 }}</div>
+        <div class="legend-item minor"><span></span>一般 {{ personnel_heatmap_minor|default:0 }}</div>
+        <div class="legend-meta">时间窗：{{ personnel_heatmap_window_label|default:"近 24 小时" }} · 总计 {{ personnel_heatmap_total|default:0 }} 起</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="traffic-lower">
+    <div class="traffic-panel">
+      <div class="traffic-panel-header">
+        <div>
+          <div class="traffic-panel-title">人员通行记录</div>
+          <div class="traffic-panel-sub">人脸、事件与时间</div>
+        </div>
+      </div>
+      <div class="traffic-table">
+        <div class="traffic-table-row traffic-table-head">
+          <span>人员</span>
+          <span>事件</span>
+          <span>位置</span>
+          <span>融合</span>
+          <span>状态</span>
+          <span>时间</span>
+        </div>
+        {% if table_events %}
+          {% for item in table_events %}
+            <div class="traffic-table-row">
+              <span>{{ item.person_display|default:"—" }}</span>
+              <span>{{ item.display_type|default:"—" }}</span>
+              <span>{{ item.device.name }}</span>
+              <span>
+                {% if item.identity_display %}{{ item.identity_display }}{% else %}--{% endif %}
+                {% if item.has_fusion_score %} · {{ item.fusion_score|floatformat:2 }}{% endif %}
+              </span>
+              <span>{% if item.acknowledged %}已确认{% else %}待确认{% endif %}</span>
+              <span>{{ item.occurred_at|date:"H:i:s" }}</span>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="traffic-table-row">
+            <span>暂无数据</span>
+            <span>--</span>
+            <span>--</span>
+            <span>--</span>
+            <span>--</span>
+            <span>--</span>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="traffic-panel">
+      <div class="traffic-panel-header">
+        <div>
+          <div class="traffic-panel-title">区域分布</div>
+          <div class="traffic-panel-sub">各区域人员占比</div>
+        </div>
+      </div>
+      <div class="traffic-flow-grid">
+        {% if personnel_region_stats %}
+          {% for item in personnel_region_stats %}
+            <div class="traffic-flow-item">
+              <div class="traffic-flow-name">{{ item.name }}</div>
+              <div class="traffic-flow-value">{{ item.count }} 人次</div>
+              <div class="traffic-flow-bar"><span style="width: {{ item.bar_width }}%"></span></div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="traffic-flow-item">
+            <div class="traffic-flow-name">暂无区域数据</div>
+            <div class="traffic-flow-value">0 人次</div>
+            <div class="traffic-flow-bar"><span style="width: 8%"></span></div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+</div>
+{% endblock %}

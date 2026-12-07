@@ -1,0 +1,1452 @@
+{
+  "drone_id": "DRN-FULLTEST-001",
+  "drone_name": "Drone Full Test Pack",
+  "stream_url": "https://cdn.free-stock.video/352025/ocean-drone-coast-aerial-sand-sea-beach-11849-full.mp4",
+  "generated_at": "2026-02-27T14:55:06.752979+00:00",
+  "base": {
+    "latitude": 23.024981,
+    "longitude": 113.751503
+  },
+  "telemetry": [
+    {
+      "latitude": 23.024981,
+      "longitude": 113.755503,
+      "altitude_m": 68.0,
+      "speed_mps": 12.1,
+      "heading_deg": 95.0,
+      "battery_pct": 92.0,
+      "captured_at": "2026-02-27T14:49:46.737704+00:00"
+    },
+    {
+      "latitude": 23.025271,
+      "longitude": 113.7556077,
+      "altitude_m": 68.67,
+      "speed_mps": 12.09,
+      "heading_deg": 98.06,
+      "battery_pct": 91.88,
+      "captured_at": "2026-02-27T14:49:48.737704+00:00"
+    },
+    {
+      "latitude": 23.0255548,
+      "longitude": 113.7556979,
+      "altitude_m": 69.34,
+      "speed_mps": 12.07,
+      "heading_deg": 101.11,
+      "battery_pct": 91.76,
+      "captured_at": "2026-02-27T14:49:50.737704+00:00"
+    },
+    {
+      "latitude": 23.0258265,
+      "longitude": 113.7557704,
+      "altitude_m": 69.99,
+      "speed_mps": 12.04,
+      "heading_deg": 104.17,
+      "battery_pct": 91.64,
+      "captured_at": "2026-02-27T14:49:52.737704+00:00"
+    },
+    {
+      "latitude": 23.0260808,
+      "longitude": 113.7558224,
+      "altitude_m": 70.62,
+      "speed_mps": 11.98,
+      "heading_deg": 107.23,
+      "battery_pct": 91.52,
+      "captured_at": "2026-02-27T14:49:54.737704+00:00"
+    },
+    {
+      "latitude": 23.026313,
+      "longitude": 113.7558514,
+      "altitude_m": 71.23,
+      "speed_mps": 11.92,
+      "heading_deg": 110.28,
+      "battery_pct": 91.4,
+      "captured_at": "2026-02-27T14:49:56.737704+00:00"
+    },
+    {
+      "latitude": 23.0265196,
+      "longitude": 113.7558552,
+      "altitude_m": 71.81,
+      "speed_mps": 11.84,
+      "heading_deg": 113.34,
+      "battery_pct": 91.28,
+      "captured_at": "2026-02-27T14:49:58.737704+00:00"
+    },
+    {
+      "latitude": 23.026698,
+      "longitude": 113.755832,
+      "altitude_m": 72.36,
+      "speed_mps": 11.75,
+      "heading_deg": 116.4,
+      "battery_pct": 91.16,
+      "captured_at": "2026-02-27T14:50:00.737704+00:00"
+    },
+    {
+      "latitude": 23.0268468,
+      "longitude": 113.7557806,
+      "altitude_m": 72.86,
+      "speed_mps": 11.65,
+      "heading_deg": 119.45,
+      "battery_pct": 91.04,
+      "captured_at": "2026-02-27T14:50:02.737704+00:00"
+    },
+    {
+      "latitude": 23.0269661,
+      "longitude": 113.7557004,
+      "altitude_m": 73.32,
+      "speed_mps": 11.53,
+      "heading_deg": 122.51,
+      "battery_pct": 90.92,
+      "captured_at": "2026-02-27T14:50:04.737704+00:00"
+    },
+    {
+      "latitude": 23.0270571,
+      "longitude": 113.7555911,
+      "altitude_m": 73.74,
+      "speed_mps": 11.41,
+      "heading_deg": 125.57,
+      "battery_pct": 90.8,
+      "captured_at": "2026-02-27T14:50:06.737704+00:00"
+    },
+    {
+      "latitude": 23.027122,
+      "longitude": 113.7554534,
+      "altitude_m": 74.09,
+      "speed_mps": 11.27,
+      "heading_deg": 128.62,
+      "battery_pct": 90.68,
+      "captured_at": "2026-02-27T14:50:08.737704+00:00"
+    },
+    {
+      "latitude": 23.0271643,
+      "longitude": 113.7552882,
+      "altitude_m": 74.4,
+      "speed_mps": 11.12,
+      "heading_deg": 131.68,
+      "battery_pct": 90.56,
+      "captured_at": "2026-02-27T14:50:10.737704+00:00"
+    },
+    {
+      "latitude": 23.0271882,
+      "longitude": 113.7550971,
+      "altitude_m": 74.64,
+      "speed_mps": 10.97,
+      "heading_deg": 134.74,
+      "battery_pct": 90.44,
+      "captured_at": "2026-02-27T14:50:12.737704+00:00"
+    },
+    {
+      "latitude": 23.0271985,
+      "longitude": 113.7548821,
+      "altitude_m": 74.82,
+      "speed_mps": 10.8,
+      "heading_deg": 137.79,
+      "battery_pct": 90.32,
+      "captured_at": "2026-02-27T14:50:14.737704+00:00"
+    },
+    {
+      "latitude": 23.0272007,
+      "longitude": 113.7546459,
+      "altitude_m": 74.94,
+      "speed_mps": 10.63,
+      "heading_deg": 140.85,
+      "battery_pct": 90.2,
+      "captured_at": "2026-02-27T14:50:16.737704+00:00"
+    },
+    {
+      "latitude": 23.0271999,
+      "longitude": 113.7543914,
+      "altitude_m": 75.0,
+      "speed_mps": 10.45,
+      "heading_deg": 143.91,
+      "battery_pct": 90.08,
+      "captured_at": "2026-02-27T14:50:18.737704+00:00"
+    },
+    {
+      "latitude": 23.0272014,
+      "longitude": 113.7541219,
+      "altitude_m": 74.99,
+      "speed_mps": 10.27,
+      "heading_deg": 146.96,
+      "battery_pct": 89.96,
+      "captured_at": "2026-02-27T14:50:20.737704+00:00"
+    },
+    {
+      "latitude": 23.0272101,
+      "longitude": 113.7538409,
+      "altitude_m": 74.91,
+      "speed_mps": 10.08,
+      "heading_deg": 150.02,
+      "battery_pct": 89.84,
+      "captured_at": "2026-02-27T14:50:22.737704+00:00"
+    },
+    {
+      "latitude": 23.02723,
+      "longitude": 113.7535521,
+      "altitude_m": 74.78,
+      "speed_mps": 9.89,
+      "heading_deg": 153.08,
+      "battery_pct": 89.72,
+      "captured_at": "2026-02-27T14:50:24.737704+00:00"
+    },
+    {
+      "latitude": 23.0272644,
+      "longitude": 113.7532591,
+      "altitude_m": 74.58,
+      "speed_mps": 9.7,
+      "heading_deg": 156.13,
+      "battery_pct": 89.6,
+      "captured_at": "2026-02-27T14:50:26.737704+00:00"
+    },
+    {
+      "latitude": 23.0273156,
+      "longitude": 113.7529658,
+      "altitude_m": 74.32,
+      "speed_mps": 9.51,
+      "heading_deg": 159.19,
+      "battery_pct": 89.48,
+      "captured_at": "2026-02-27T14:50:28.737704+00:00"
+    },
+    {
+      "latitude": 23.0273847,
+      "longitude": 113.7526756,
+      "altitude_m": 74.0,
+      "speed_mps": 9.31,
+      "heading_deg": 162.25,
+      "battery_pct": 89.36,
+      "captured_at": "2026-02-27T14:50:30.737704+00:00"
+    },
+    {
+      "latitude": 23.0274714,
+      "longitude": 113.7523919,
+      "altitude_m": 73.62,
+      "speed_mps": 9.12,
+      "heading_deg": 165.3,
+      "battery_pct": 89.24,
+      "captured_at": "2026-02-27T14:50:32.737704+00:00"
+    },
+    {
+      "latitude": 23.0275744,
+      "longitude": 113.7521177,
+      "altitude_m": 73.2,
+      "speed_mps": 8.93,
+      "heading_deg": 168.36,
+      "battery_pct": 89.12,
+      "captured_at": "2026-02-27T14:50:34.737704+00:00"
+    },
+    {
+      "latitude": 23.0276912,
+      "longitude": 113.7518557,
+      "altitude_m": 72.72,
+      "speed_mps": 8.74,
+      "heading_deg": 171.42,
+      "battery_pct": 89.0,
+      "captured_at": "2026-02-27T14:50:36.737704+00:00"
+    },
+    {
+      "latitude": 23.0278183,
+      "longitude": 113.7516081,
+      "altitude_m": 72.21,
+      "speed_mps": 8.56,
+      "heading_deg": 174.47,
+      "battery_pct": 88.88,
+      "captured_at": "2026-02-27T14:50:38.737704+00:00"
+    },
+    {
+      "latitude": 23.0279511,
+      "longitude": 113.7513766,
+      "altitude_m": 71.65,
+      "speed_mps": 8.38,
+      "heading_deg": 177.53,
+      "battery_pct": 88.76,
+      "captured_at": "2026-02-27T14:50:40.737704+00:00"
+    },
+    {
+      "latitude": 23.0280845,
+      "longitude": 113.7511624,
+      "altitude_m": 71.06,
+      "speed_mps": 8.21,
+      "heading_deg": 180.58,
+      "battery_pct": 88.64,
+      "captured_at": "2026-02-27T14:50:42.737704+00:00"
+    },
+    {
+      "latitude": 23.028213,
+      "longitude": 113.7509662,
+      "altitude_m": 70.45,
+      "speed_mps": 8.04,
+      "heading_deg": 183.64,
+      "battery_pct": 88.52,
+      "captured_at": "2026-02-27T14:50:44.737704+00:00"
+    },
+    {
+      "latitude": 23.0283308,
+      "longitude": 113.7507881,
+      "altitude_m": 69.81,
+      "speed_mps": 7.89,
+      "heading_deg": 186.7,
+      "battery_pct": 88.4,
+      "captured_at": "2026-02-27T14:50:46.737704+00:00"
+    },
+    {
+      "latitude": 23.0284324,
+      "longitude": 113.7506276,
+      "altitude_m": 69.15,
+      "speed_mps": 7.74,
+      "heading_deg": 189.75,
+      "battery_pct": 88.28,
+      "captured_at": "2026-02-27T14:50:48.737704+00:00"
+    },
+    {
+      "latitude": 23.0285123,
+      "longitude": 113.7504839,
+      "altitude_m": 68.48,
+      "speed_mps": 7.6,
+      "heading_deg": 192.81,
+      "battery_pct": 88.16,
+      "captured_at": "2026-02-27T14:50:50.737704+00:00"
+    },
+    {
+      "latitude": 23.0285661,
+      "longitude": 113.7503556,
+      "altitude_m": 67.81,
+      "speed_mps": 7.47,
+      "heading_deg": 195.87,
+      "battery_pct": 88.04,
+      "captured_at": "2026-02-27T14:50:52.737704+00:00"
+    },
+    {
+      "latitude": 23.0285898,
+      "longitude": 113.7502409,
+      "altitude_m": 67.14,
+      "speed_mps": 7.36,
+      "heading_deg": 198.92,
+      "battery_pct": 87.92,
+      "captured_at": "2026-02-27T14:50:54.737704+00:00"
+    },
+    {
+      "latitude": 23.0285807,
+      "longitude": 113.7501376,
+      "altitude_m": 66.48,
+      "speed_mps": 7.25,
+      "heading_deg": 201.98,
+      "battery_pct": 87.8,
+      "captured_at": "2026-02-27T14:50:56.737704+00:00"
+    },
+    {
+      "latitude": 23.0285372,
+      "longitude": 113.7500433,
+      "altitude_m": 65.83,
+      "speed_mps": 7.16,
+      "heading_deg": 205.04,
+      "battery_pct": 87.68,
+      "captured_at": "2026-02-27T14:50:58.737704+00:00"
+    },
+    {
+      "latitude": 23.0284589,
+      "longitude": 113.7499556,
+      "altitude_m": 65.2,
+      "speed_mps": 7.08,
+      "heading_deg": 208.09,
+      "battery_pct": 87.56,
+      "captured_at": "2026-02-27T14:51:00.737704+00:00"
+    },
+    {
+      "latitude": 23.0283468,
+      "longitude": 113.7498717,
+      "altitude_m": 64.6,
+      "speed_mps": 7.02,
+      "heading_deg": 211.15,
+      "battery_pct": 87.44,
+      "captured_at": "2026-02-27T14:51:02.737704+00:00"
+    },
+    {
+      "latitude": 23.0282031,
+      "longitude": 113.7497889,
+      "altitude_m": 64.03,
+      "speed_mps": 6.97,
+      "heading_deg": 214.21,
+      "battery_pct": 87.32,
+      "captured_at": "2026-02-27T14:51:04.737704+00:00"
+    },
+    {
+      "latitude": 23.0280309,
+      "longitude": 113.7497049,
+      "altitude_m": 63.49,
+      "speed_mps": 6.93,
+      "heading_deg": 217.26,
+      "battery_pct": 87.2,
+      "captured_at": "2026-02-27T14:51:06.737704+00:00"
+    },
+    {
+      "latitude": 23.0278347,
+      "longitude": 113.7496171,
+      "altitude_m": 63.0,
+      "speed_mps": 6.91,
+      "heading_deg": 220.32,
+      "battery_pct": 87.08,
+      "captured_at": "2026-02-27T14:51:08.737704+00:00"
+    },
+    {
+      "latitude": 23.0276194,
+      "longitude": 113.7495234,
+      "altitude_m": 62.55,
+      "speed_mps": 6.9,
+      "heading_deg": 223.38,
+      "battery_pct": 86.96,
+      "captured_at": "2026-02-27T14:51:10.737704+00:00"
+    },
+    {
+      "latitude": 23.0273909,
+      "longitude": 113.7494222,
+      "altitude_m": 62.16,
+      "speed_mps": 6.91,
+      "heading_deg": 226.43,
+      "battery_pct": 86.84,
+      "captured_at": "2026-02-27T14:51:12.737704+00:00"
+    },
+    {
+      "latitude": 23.027155,
+      "longitude": 113.7493121,
+      "altitude_m": 61.81,
+      "speed_mps": 6.93,
+      "heading_deg": 229.49,
+      "battery_pct": 86.72,
+      "captured_at": "2026-02-27T14:51:14.737704+00:00"
+    },
+    {
+      "latitude": 23.0269177,
+      "longitude": 113.7491921,
+      "altitude_m": 61.53,
+      "speed_mps": 6.96,
+      "heading_deg": 232.55,
+      "battery_pct": 86.6,
+      "captured_at": "2026-02-27T14:51:16.737704+00:00"
+    },
+    {
+      "latitude": 23.026685,
+      "longitude": 113.7490619,
+      "altitude_m": 61.3,
+      "speed_mps": 7.01,
+      "heading_deg": 235.6,
+      "battery_pct": 86.48,
+      "captured_at": "2026-02-27T14:51:18.737704+00:00"
+    },
+    {
+      "latitude": 23.0264621,
+      "longitude": 113.7489216,
+      "altitude_m": 61.14,
+      "speed_mps": 7.07,
+      "heading_deg": 238.66,
+      "battery_pct": 86.36,
+      "captured_at": "2026-02-27T14:51:20.737704+00:00"
+    },
+    {
+      "latitude": 23.0262535,
+      "longitude": 113.7487719,
+      "altitude_m": 61.04,
+      "speed_mps": 7.15,
+      "heading_deg": 241.72,
+      "battery_pct": 86.24,
+      "captured_at": "2026-02-27T14:51:22.737704+00:00"
+    },
+    {
+      "latitude": 23.0260631,
+      "longitude": 113.7486138,
+      "altitude_m": 61.0,
+      "speed_mps": 7.24,
+      "heading_deg": 244.77,
+      "battery_pct": 86.12,
+      "captured_at": "2026-02-27T14:51:24.737704+00:00"
+    },
+    {
+      "latitude": 23.0258932,
+      "longitude": 113.7484491,
+      "altitude_m": 61.03,
+      "speed_mps": 7.34,
+      "heading_deg": 247.83,
+      "battery_pct": 86.0,
+      "captured_at": "2026-02-27T14:51:26.737704+00:00"
+    },
+    {
+      "latitude": 23.0257453,
+      "longitude": 113.7482799,
+      "altitude_m": 61.12,
+      "speed_mps": 7.46,
+      "heading_deg": 250.89,
+      "battery_pct": 85.88,
+      "captured_at": "2026-02-27T14:51:28.737704+00:00"
+    },
+    {
+      "latitude": 23.0256196,
+      "longitude": 113.7481086,
+      "altitude_m": 61.27,
+      "speed_mps": 7.58,
+      "heading_deg": 253.94,
+      "battery_pct": 85.76,
+      "captured_at": "2026-02-27T14:51:30.737704+00:00"
+    },
+    {
+      "latitude": 23.025515,
+      "longitude": 113.7479381,
+      "altitude_m": 61.49,
+      "speed_mps": 7.72,
+      "heading_deg": 257.0,
+      "battery_pct": 85.64,
+      "captured_at": "2026-02-27T14:51:32.737704+00:00"
+    },
+    {
+      "latitude": 23.0254292,
+      "longitude": 113.7477714,
+      "altitude_m": 61.77,
+      "speed_mps": 7.87,
+      "heading_deg": 260.06,
+      "battery_pct": 85.52,
+      "captured_at": "2026-02-27T14:51:34.737704+00:00"
+    },
+    {
+      "latitude": 23.025359,
+      "longitude": 113.7476119,
+      "altitude_m": 62.1,
+      "speed_mps": 8.02,
+      "heading_deg": 263.11,
+      "battery_pct": 85.4,
+      "captured_at": "2026-02-27T14:51:36.737704+00:00"
+    },
+    {
+      "latitude": 23.0253004,
+      "longitude": 113.7474628,
+      "altitude_m": 62.49,
+      "speed_mps": 8.19,
+      "heading_deg": 266.17,
+      "battery_pct": 85.28,
+      "captured_at": "2026-02-27T14:51:38.737704+00:00"
+    },
+    {
+      "latitude": 23.0252486,
+      "longitude": 113.7473276,
+      "altitude_m": 62.93,
+      "speed_mps": 8.36,
+      "heading_deg": 269.23,
+      "battery_pct": 85.16,
+      "captured_at": "2026-02-27T14:51:40.737704+00:00"
+    },
+    {
+      "latitude": 23.0251984,
+      "longitude": 113.7472093,
+      "altitude_m": 63.42,
+      "speed_mps": 8.53,
+      "heading_deg": 272.28,
+      "battery_pct": 85.04,
+      "captured_at": "2026-02-27T14:51:42.737704+00:00"
+    },
+    {
+      "latitude": 23.0251447,
+      "longitude": 113.7471111,
+      "altitude_m": 63.95,
+      "speed_mps": 8.72,
+      "heading_deg": 275.34,
+      "battery_pct": 84.92,
+      "captured_at": "2026-02-27T14:51:44.737704+00:00"
+    },
+    {
+      "latitude": 23.0250823,
+      "longitude": 113.7470357,
+      "altitude_m": 64.51,
+      "speed_mps": 8.9,
+      "heading_deg": 278.4,
+      "battery_pct": 84.8,
+      "captured_at": "2026-02-27T14:51:46.737704+00:00"
+    },
+    {
+      "latitude": 23.0250066,
+      "longitude": 113.7469854,
+      "altitude_m": 65.11,
+      "speed_mps": 9.09,
+      "heading_deg": 281.45,
+      "battery_pct": 84.68,
+      "captured_at": "2026-02-27T14:51:48.737704+00:00"
+    },
+    {
+      "latitude": 23.0249135,
+      "longitude": 113.7469622,
+      "altitude_m": 65.73,
+      "speed_mps": 9.29,
+      "heading_deg": 284.51,
+      "battery_pct": 84.56,
+      "captured_at": "2026-02-27T14:51:50.737704+00:00"
+    },
+    {
+      "latitude": 23.0248,
+      "longitude": 113.7469675,
+      "altitude_m": 66.38,
+      "speed_mps": 9.48,
+      "heading_deg": 287.57,
+      "battery_pct": 84.44,
+      "captured_at": "2026-02-27T14:51:52.737704+00:00"
+    },
+    {
+      "latitude": 23.024664,
+      "longitude": 113.7470024,
+      "altitude_m": 67.04,
+      "speed_mps": 9.68,
+      "heading_deg": 290.62,
+      "battery_pct": 84.32,
+      "captured_at": "2026-02-27T14:51:54.737704+00:00"
+    },
+    {
+      "latitude": 23.0245044,
+      "longitude": 113.747067,
+      "altitude_m": 67.71,
+      "speed_mps": 9.87,
+      "heading_deg": 293.68,
+      "battery_pct": 84.2,
+      "captured_at": "2026-02-27T14:51:56.737704+00:00"
+    },
+    {
+      "latitude": 23.0243216,
+      "longitude": 113.7471612,
+      "altitude_m": 68.38,
+      "speed_mps": 10.06,
+      "heading_deg": 296.74,
+      "battery_pct": 84.08,
+      "captured_at": "2026-02-27T14:51:58.737704+00:00"
+    },
+    {
+      "latitude": 23.0241171,
+      "longitude": 113.7472842,
+      "altitude_m": 69.05,
+      "speed_mps": 10.25,
+      "heading_deg": 299.79,
+      "battery_pct": 83.96,
+      "captured_at": "2026-02-27T14:52:00.737704+00:00"
+    },
+    {
+      "latitude": 23.0238937,
+      "longitude": 113.7474346,
+      "altitude_m": 69.71,
+      "speed_mps": 10.43,
+      "heading_deg": 302.85,
+      "battery_pct": 83.84,
+      "captured_at": "2026-02-27T14:52:02.737704+00:00"
+    },
+    {
+      "latitude": 23.0236551,
+      "longitude": 113.7476105,
+      "altitude_m": 70.35,
+      "speed_mps": 10.61,
+      "heading_deg": 305.91,
+      "battery_pct": 83.72,
+      "captured_at": "2026-02-27T14:52:04.737704+00:00"
+    },
+    {
+      "latitude": 23.0234061,
+      "longitude": 113.7478096,
+      "altitude_m": 70.97,
+      "speed_mps": 10.78,
+      "heading_deg": 308.96,
+      "battery_pct": 83.6,
+      "captured_at": "2026-02-27T14:52:06.737704+00:00"
+    },
+    {
+      "latitude": 23.023152,
+      "longitude": 113.748029,
+      "altitude_m": 71.57,
+      "speed_mps": 10.95,
+      "heading_deg": 312.02,
+      "battery_pct": 83.48,
+      "captured_at": "2026-02-27T14:52:08.737704+00:00"
+    },
+    {
+      "latitude": 23.0228987,
+      "longitude": 113.7482657,
+      "altitude_m": 72.13,
+      "speed_mps": 11.1,
+      "heading_deg": 315.08,
+      "battery_pct": 83.36,
+      "captured_at": "2026-02-27T14:52:10.737704+00:00"
+    },
+    {
+      "latitude": 23.0226523,
+      "longitude": 113.7485162,
+      "altitude_m": 72.65,
+      "speed_mps": 11.25,
+      "heading_deg": 318.13,
+      "battery_pct": 83.24,
+      "captured_at": "2026-02-27T14:52:12.737704+00:00"
+    },
+    {
+      "latitude": 23.0224189,
+      "longitude": 113.748777,
+      "altitude_m": 73.13,
+      "speed_mps": 11.39,
+      "heading_deg": 321.19,
+      "battery_pct": 83.12,
+      "captured_at": "2026-02-27T14:52:14.737704+00:00"
+    },
+    {
+      "latitude": 23.0222041,
+      "longitude": 113.7490444,
+      "altitude_m": 73.56,
+      "speed_mps": 11.52,
+      "heading_deg": 324.25,
+      "battery_pct": 83.0,
+      "captured_at": "2026-02-27T14:52:16.737704+00:00"
+    },
+    {
+      "latitude": 23.022013,
+      "longitude": 113.7493148,
+      "altitude_m": 73.95,
+      "speed_mps": 11.64,
+      "heading_deg": 327.3,
+      "battery_pct": 82.88,
+      "captured_at": "2026-02-27T14:52:18.737704+00:00"
+    },
+    {
+      "latitude": 23.0218499,
+      "longitude": 113.7495847,
+      "altitude_m": 74.27,
+      "speed_mps": 11.74,
+      "heading_deg": 330.36,
+      "battery_pct": 82.76,
+      "captured_at": "2026-02-27T14:52:20.737704+00:00"
+    },
+    {
+      "latitude": 23.0217181,
+      "longitude": 113.7498507,
+      "altitude_m": 74.54,
+      "speed_mps": 11.83,
+      "heading_deg": 333.42,
+      "battery_pct": 82.64,
+      "captured_at": "2026-02-27T14:52:22.737704+00:00"
+    },
+    {
+      "latitude": 23.0216195,
+      "longitude": 113.7501098,
+      "altitude_m": 74.75,
+      "speed_mps": 11.91,
+      "heading_deg": 336.47,
+      "battery_pct": 82.52,
+      "captured_at": "2026-02-27T14:52:24.737704+00:00"
+    },
+    {
+      "latitude": 23.0215552,
+      "longitude": 113.7503592,
+      "altitude_m": 74.9,
+      "speed_mps": 11.98,
+      "heading_deg": 339.53,
+      "battery_pct": 82.4,
+      "captured_at": "2026-02-27T14:52:26.737704+00:00"
+    },
+    {
+      "latitude": 23.0215247,
+      "longitude": 113.7505969,
+      "altitude_m": 74.98,
+      "speed_mps": 12.03,
+      "heading_deg": 342.58,
+      "battery_pct": 82.28,
+      "captured_at": "2026-02-27T14:52:28.737704+00:00"
+    },
+    {
+      "latitude": 23.0215263,
+      "longitude": 113.7508208,
+      "altitude_m": 75.0,
+      "speed_mps": 12.07,
+      "heading_deg": 345.64,
+      "battery_pct": 82.16,
+      "captured_at": "2026-02-27T14:52:30.737704+00:00"
+    },
+    {
+      "latitude": 23.0215573,
+      "longitude": 113.7510299,
+      "altitude_m": 74.95,
+      "speed_mps": 12.09,
+      "heading_deg": 348.7,
+      "battery_pct": 82.04,
+      "captured_at": "2026-02-27T14:52:32.737704+00:00"
+    },
+    {
+      "latitude": 23.0216138,
+      "longitude": 113.7512232,
+      "altitude_m": 74.84,
+      "speed_mps": 12.1,
+      "heading_deg": 351.75,
+      "battery_pct": 81.92,
+      "captured_at": "2026-02-27T14:52:34.737704+00:00"
+    },
+    {
+      "latitude": 23.0216912,
+      "longitude": 113.7514006,
+      "altitude_m": 74.67,
+      "speed_mps": 12.09,
+      "heading_deg": 354.81,
+      "battery_pct": 81.8,
+      "captured_at": "2026-02-27T14:52:36.737704+00:00"
+    },
+    {
+      "latitude": 23.0217842,
+      "longitude": 113.7515625,
+      "altitude_m": 74.44,
+      "speed_mps": 12.07,
+      "heading_deg": 357.87,
+      "battery_pct": 81.68,
+      "captured_at": "2026-02-27T14:52:38.737704+00:00"
+    },
+    {
+      "latitude": 23.0218873,
+      "longitude": 113.7517096,
+      "altitude_m": 74.14,
+      "speed_mps": 12.04,
+      "heading_deg": 0.92,
+      "battery_pct": 81.56,
+      "captured_at": "2026-02-27T14:52:40.737704+00:00"
+    },
+    {
+      "latitude": 23.0219948,
+      "longitude": 113.7518432,
+      "altitude_m": 73.79,
+      "speed_mps": 11.99,
+      "heading_deg": 3.98,
+      "battery_pct": 81.44,
+      "captured_at": "2026-02-27T14:52:42.737704+00:00"
+    },
+    {
+      "latitude": 23.0221013,
+      "longitude": 113.7519651,
+      "altitude_m": 73.39,
+      "speed_mps": 11.93,
+      "heading_deg": 7.04,
+      "battery_pct": 81.32,
+      "captured_at": "2026-02-27T14:52:44.737704+00:00"
+    },
+    {
+      "latitude": 23.0222016,
+      "longitude": 113.7520773,
+      "altitude_m": 72.94,
+      "speed_mps": 11.85,
+      "heading_deg": 10.09,
+      "battery_pct": 81.2,
+      "captured_at": "2026-02-27T14:52:46.737704+00:00"
+    },
+    {
+      "latitude": 23.0222916,
+      "longitude": 113.7521821,
+      "altitude_m": 72.44,
+      "speed_mps": 11.76,
+      "heading_deg": 13.15,
+      "battery_pct": 81.08,
+      "captured_at": "2026-02-27T14:52:48.737704+00:00"
+    },
+    {
+      "latitude": 23.0223679,
+      "longitude": 113.752282,
+      "altitude_m": 71.9,
+      "speed_mps": 11.66,
+      "heading_deg": 16.21,
+      "battery_pct": 80.96,
+      "captured_at": "2026-02-27T14:52:50.737704+00:00"
+    },
+    {
+      "latitude": 23.0224279,
+      "longitude": 113.7523797,
+      "altitude_m": 71.32,
+      "speed_mps": 11.55,
+      "heading_deg": 19.26,
+      "battery_pct": 80.84,
+      "captured_at": "2026-02-27T14:52:52.737704+00:00"
+    },
+    {
+      "latitude": 23.0224707,
+      "longitude": 113.7524777,
+      "altitude_m": 70.72,
+      "speed_mps": 11.42,
+      "heading_deg": 22.32,
+      "battery_pct": 80.72,
+      "captured_at": "2026-02-27T14:52:54.737704+00:00"
+    },
+    {
+      "latitude": 23.0224963,
+      "longitude": 113.7525786,
+      "altitude_m": 70.08,
+      "speed_mps": 11.29,
+      "heading_deg": 25.38,
+      "battery_pct": 80.6,
+      "captured_at": "2026-02-27T14:52:56.737704+00:00"
+    },
+    {
+      "latitude": 23.0225058,
+      "longitude": 113.7526848,
+      "altitude_m": 69.43,
+      "speed_mps": 11.14,
+      "heading_deg": 28.43,
+      "battery_pct": 80.48,
+      "captured_at": "2026-02-27T14:52:58.737704+00:00"
+    },
+    {
+      "latitude": 23.0225017,
+      "longitude": 113.7527984,
+      "altitude_m": 68.77,
+      "speed_mps": 10.99,
+      "heading_deg": 31.49,
+      "battery_pct": 80.36,
+      "captured_at": "2026-02-27T14:53:00.737704+00:00"
+    },
+    {
+      "latitude": 23.0224874,
+      "longitude": 113.752921,
+      "altitude_m": 68.1,
+      "speed_mps": 10.82,
+      "heading_deg": 34.55,
+      "battery_pct": 80.24,
+      "captured_at": "2026-02-27T14:53:02.737704+00:00"
+    },
+    {
+      "latitude": 23.0224673,
+      "longitude": 113.7530542,
+      "altitude_m": 67.43,
+      "speed_mps": 10.65,
+      "heading_deg": 37.6,
+      "battery_pct": 80.12,
+      "captured_at": "2026-02-27T14:53:04.737704+00:00"
+    },
+    {
+      "latitude": 23.0224461,
+      "longitude": 113.7531989,
+      "altitude_m": 66.76,
+      "speed_mps": 10.48,
+      "heading_deg": 40.66,
+      "battery_pct": 80.0,
+      "captured_at": "2026-02-27T14:53:06.737704+00:00"
+    },
+    {
+      "latitude": 23.0224292,
+      "longitude": 113.7533553,
+      "altitude_m": 66.11,
+      "speed_mps": 10.29,
+      "heading_deg": 43.72,
+      "battery_pct": 79.88,
+      "captured_at": "2026-02-27T14:53:08.737704+00:00"
+    },
+    {
+      "latitude": 23.0224221,
+      "longitude": 113.7535236,
+      "altitude_m": 65.47,
+      "speed_mps": 10.11,
+      "heading_deg": 46.77,
+      "battery_pct": 79.76,
+      "captured_at": "2026-02-27T14:53:10.737704+00:00"
+    },
+    {
+      "latitude": 23.0224299,
+      "longitude": 113.753703,
+      "altitude_m": 64.86,
+      "speed_mps": 9.92,
+      "heading_deg": 49.83,
+      "battery_pct": 79.64,
+      "captured_at": "2026-02-27T14:53:12.737704+00:00"
+    },
+    {
+      "latitude": 23.0224576,
+      "longitude": 113.7538924,
+      "altitude_m": 64.27,
+      "speed_mps": 9.72,
+      "heading_deg": 52.89,
+      "battery_pct": 79.52,
+      "captured_at": "2026-02-27T14:53:14.737704+00:00"
+    },
+    {
+      "latitude": 23.0225095,
+      "longitude": 113.7540901,
+      "altitude_m": 63.72,
+      "speed_mps": 9.53,
+      "heading_deg": 55.94,
+      "battery_pct": 79.4,
+      "captured_at": "2026-02-27T14:53:16.737704+00:00"
+    },
+    {
+      "latitude": 23.0225887,
+      "longitude": 113.7542941,
+      "altitude_m": 63.21,
+      "speed_mps": 9.34,
+      "heading_deg": 59.0,
+      "battery_pct": 79.28,
+      "captured_at": "2026-02-27T14:53:18.737704+00:00"
+    },
+    {
+      "latitude": 23.0226977,
+      "longitude": 113.7545018,
+      "altitude_m": 62.74,
+      "speed_mps": 9.14,
+      "heading_deg": 62.06,
+      "battery_pct": 79.16,
+      "captured_at": "2026-02-27T14:53:20.737704+00:00"
+    },
+    {
+      "latitude": 23.0228375,
+      "longitude": 113.7547104,
+      "altitude_m": 62.32,
+      "speed_mps": 8.95,
+      "heading_deg": 65.11,
+      "battery_pct": 79.04,
+      "captured_at": "2026-02-27T14:53:22.737704+00:00"
+    },
+    {
+      "latitude": 23.023008,
+      "longitude": 113.7549167,
+      "altitude_m": 61.96,
+      "speed_mps": 8.76,
+      "heading_deg": 68.17,
+      "battery_pct": 78.92,
+      "captured_at": "2026-02-27T14:53:24.737704+00:00"
+    },
+    {
+      "latitude": 23.0232078,
+      "longitude": 113.7551174,
+      "altitude_m": 61.65,
+      "speed_mps": 8.58,
+      "heading_deg": 71.23,
+      "battery_pct": 78.8,
+      "captured_at": "2026-02-27T14:53:26.737704+00:00"
+    },
+    {
+      "latitude": 23.0234343,
+      "longitude": 113.755309,
+      "altitude_m": 61.39,
+      "speed_mps": 8.4,
+      "heading_deg": 74.28,
+      "battery_pct": 78.68,
+      "captured_at": "2026-02-27T14:53:28.737704+00:00"
+    },
+    {
+      "latitude": 23.0236838,
+      "longitude": 113.755488,
+      "altitude_m": 61.2,
+      "speed_mps": 8.23,
+      "heading_deg": 77.34,
+      "battery_pct": 78.56,
+      "captured_at": "2026-02-27T14:53:30.737704+00:00"
+    },
+    {
+      "latitude": 23.0239516,
+      "longitude": 113.7556512,
+      "altitude_m": 61.07,
+      "speed_mps": 8.06,
+      "heading_deg": 80.4,
+      "battery_pct": 78.44,
+      "captured_at": "2026-02-27T14:53:32.737704+00:00"
+    },
+    {
+      "latitude": 23.0242323,
+      "longitude": 113.7557953,
+      "altitude_m": 61.01,
+      "speed_mps": 7.91,
+      "heading_deg": 83.45,
+      "battery_pct": 78.32,
+      "captured_at": "2026-02-27T14:53:34.737704+00:00"
+    },
+    {
+      "latitude": 23.0245199,
+      "longitude": 113.7559174,
+      "altitude_m": 61.01,
+      "speed_mps": 7.76,
+      "heading_deg": 86.51,
+      "battery_pct": 78.2,
+      "captured_at": "2026-02-27T14:53:36.737704+00:00"
+    },
+    {
+      "latitude": 23.0248084,
+      "longitude": 113.7560149,
+      "altitude_m": 61.07,
+      "speed_mps": 7.62,
+      "heading_deg": 89.57,
+      "battery_pct": 78.08,
+      "captured_at": "2026-02-27T14:53:38.737704+00:00"
+    },
+    {
+      "latitude": 23.0250915,
+      "longitude": 113.7560857,
+      "altitude_m": 61.2,
+      "speed_mps": 7.49,
+      "heading_deg": 92.62,
+      "battery_pct": 77.96,
+      "captured_at": "2026-02-27T14:53:40.737704+00:00"
+    },
+    {
+      "latitude": 23.0253635,
+      "longitude": 113.7561281,
+      "altitude_m": 61.39,
+      "speed_mps": 7.37,
+      "heading_deg": 95.68,
+      "battery_pct": 77.84,
+      "captured_at": "2026-02-27T14:53:42.737704+00:00"
+    },
+    {
+      "latitude": 23.0256188,
+      "longitude": 113.7561409,
+      "altitude_m": 61.64,
+      "speed_mps": 7.27,
+      "heading_deg": 98.74,
+      "battery_pct": 77.72,
+      "captured_at": "2026-02-27T14:53:44.737704+00:00"
+    },
+    {
+      "latitude": 23.0258532,
+      "longitude": 113.7561235,
+      "altitude_m": 61.95,
+      "speed_mps": 7.17,
+      "heading_deg": 101.79,
+      "battery_pct": 77.6,
+      "captured_at": "2026-02-27T14:53:46.737704+00:00"
+    },
+    {
+      "latitude": 23.0260629,
+      "longitude": 113.756076,
+      "altitude_m": 62.32,
+      "speed_mps": 7.09,
+      "heading_deg": 104.85,
+      "battery_pct": 77.48,
+      "captured_at": "2026-02-27T14:53:48.737704+00:00"
+    },
+    {
+      "latitude": 23.0262456,
+      "longitude": 113.755999,
+      "altitude_m": 62.74,
+      "speed_mps": 7.03,
+      "heading_deg": 107.91,
+      "battery_pct": 77.36,
+      "captured_at": "2026-02-27T14:53:50.737704+00:00"
+    },
+    {
+      "latitude": 23.0264001,
+      "longitude": 113.7558934,
+      "altitude_m": 63.2,
+      "speed_mps": 6.97,
+      "heading_deg": 110.96,
+      "battery_pct": 77.24,
+      "captured_at": "2026-02-27T14:53:52.737704+00:00"
+    },
+    {
+      "latitude": 23.0265264,
+      "longitude": 113.7557611,
+      "altitude_m": 63.71,
+      "speed_mps": 6.93,
+      "heading_deg": 114.02,
+      "battery_pct": 77.12,
+      "captured_at": "2026-02-27T14:53:54.737704+00:00"
+    },
+    {
+      "latitude": 23.0266257,
+      "longitude": 113.7556042,
+      "altitude_m": 64.26,
+      "speed_mps": 6.91,
+      "heading_deg": 117.08,
+      "battery_pct": 77.0,
+      "captured_at": "2026-02-27T14:53:56.737704+00:00"
+    },
+    {
+      "latitude": 23.0267006,
+      "longitude": 113.7554252,
+      "altitude_m": 64.85,
+      "speed_mps": 6.9,
+      "heading_deg": 120.13,
+      "battery_pct": 76.88,
+      "captured_at": "2026-02-27T14:53:58.737704+00:00"
+    },
+    {
+      "latitude": 23.0267544,
+      "longitude": 113.7552272,
+      "altitude_m": 65.46,
+      "speed_mps": 6.9,
+      "heading_deg": 123.19,
+      "battery_pct": 76.76,
+      "captured_at": "2026-02-27T14:54:00.737704+00:00"
+    },
+    {
+      "latitude": 23.0267915,
+      "longitude": 113.7550135,
+      "altitude_m": 66.1,
+      "speed_mps": 6.92,
+      "heading_deg": 126.25,
+      "battery_pct": 76.64,
+      "captured_at": "2026-02-27T14:54:02.737704+00:00"
+    },
+    {
+      "latitude": 23.0268166,
+      "longitude": 113.7547873,
+      "altitude_m": 66.75,
+      "speed_mps": 6.96,
+      "heading_deg": 129.3,
+      "battery_pct": 76.52,
+      "captured_at": "2026-02-27T14:54:04.737704+00:00"
+    },
+    {
+      "latitude": 23.0268351,
+      "longitude": 113.7545523,
+      "altitude_m": 67.42,
+      "speed_mps": 7.0,
+      "heading_deg": 132.36,
+      "battery_pct": 76.4,
+      "captured_at": "2026-02-27T14:54:06.737704+00:00"
+    },
+    {
+      "latitude": 23.0268522,
+      "longitude": 113.7543121,
+      "altitude_m": 68.09,
+      "speed_mps": 7.07,
+      "heading_deg": 135.42,
+      "battery_pct": 76.28,
+      "captured_at": "2026-02-27T14:54:08.737704+00:00"
+    },
+    {
+      "latitude": 23.0268732,
+      "longitude": 113.75407,
+      "altitude_m": 68.76,
+      "speed_mps": 7.14,
+      "heading_deg": 138.47,
+      "battery_pct": 76.16,
+      "captured_at": "2026-02-27T14:54:10.737704+00:00"
+    },
+    {
+      "latitude": 23.0269026,
+      "longitude": 113.7538295,
+      "altitude_m": 69.43,
+      "speed_mps": 7.23,
+      "heading_deg": 141.53,
+      "battery_pct": 76.04,
+      "captured_at": "2026-02-27T14:54:12.737704+00:00"
+    },
+    {
+      "latitude": 23.0269445,
+      "longitude": 113.7535935,
+      "altitude_m": 70.08,
+      "speed_mps": 7.33,
+      "heading_deg": 144.58,
+      "battery_pct": 75.92,
+      "captured_at": "2026-02-27T14:54:14.737704+00:00"
+    },
+    {
+      "latitude": 23.027002,
+      "longitude": 113.7533647,
+      "altitude_m": 70.71,
+      "speed_mps": 7.44,
+      "heading_deg": 147.64,
+      "battery_pct": 75.8,
+      "captured_at": "2026-02-27T14:54:16.737704+00:00"
+    },
+    {
+      "latitude": 23.0270771,
+      "longitude": 113.7531455,
+      "altitude_m": 71.31,
+      "speed_mps": 7.57,
+      "heading_deg": 150.7,
+      "battery_pct": 75.68,
+      "captured_at": "2026-02-27T14:54:18.737704+00:00"
+    },
+    {
+      "latitude": 23.0271708,
+      "longitude": 113.7529377,
+      "altitude_m": 71.89,
+      "speed_mps": 7.7,
+      "heading_deg": 153.75,
+      "battery_pct": 75.56,
+      "captured_at": "2026-02-27T14:54:20.737704+00:00"
+    },
+    {
+      "latitude": 23.0272828,
+      "longitude": 113.7527425,
+      "altitude_m": 72.43,
+      "speed_mps": 7.85,
+      "heading_deg": 156.81,
+      "battery_pct": 75.44,
+      "captured_at": "2026-02-27T14:54:22.737704+00:00"
+    },
+    {
+      "latitude": 23.0274114,
+      "longitude": 113.7525609,
+      "altitude_m": 72.93,
+      "speed_mps": 8.0,
+      "heading_deg": 159.87,
+      "battery_pct": 75.32,
+      "captured_at": "2026-02-27T14:54:24.737704+00:00"
+    },
+    {
+      "latitude": 23.0275541,
+      "longitude": 113.7523931,
+      "altitude_m": 73.38,
+      "speed_mps": 8.16,
+      "heading_deg": 162.92,
+      "battery_pct": 75.2,
+      "captured_at": "2026-02-27T14:54:26.737704+00:00"
+    },
+    {
+      "latitude": 23.0277069,
+      "longitude": 113.7522388,
+      "altitude_m": 73.79,
+      "speed_mps": 8.33,
+      "heading_deg": 165.98,
+      "battery_pct": 75.08,
+      "captured_at": "2026-02-27T14:54:28.737704+00:00"
+    },
+    {
+      "latitude": 23.0278655,
+      "longitude": 113.7520973,
+      "altitude_m": 74.14,
+      "speed_mps": 8.51,
+      "heading_deg": 169.04,
+      "battery_pct": 74.96,
+      "captured_at": "2026-02-27T14:54:30.737704+00:00"
+    },
+    {
+      "latitude": 23.0280244,
+      "longitude": 113.7519674,
+      "altitude_m": 74.43,
+      "speed_mps": 8.69,
+      "heading_deg": 172.09,
+      "battery_pct": 74.84,
+      "captured_at": "2026-02-27T14:54:32.737704+00:00"
+    },
+    {
+      "latitude": 23.0281781,
+      "longitude": 113.7518474,
+      "altitude_m": 74.67,
+      "speed_mps": 8.88,
+      "heading_deg": 175.15,
+      "battery_pct": 74.72,
+      "captured_at": "2026-02-27T14:54:34.737704+00:00"
+    },
+    {
+      "latitude": 23.0283207,
+      "longitude": 113.7517354,
+      "altitude_m": 74.84,
+      "speed_mps": 9.07,
+      "heading_deg": 178.21,
+      "battery_pct": 74.6,
+      "captured_at": "2026-02-27T14:54:36.737704+00:00"
+    },
+    {
+      "latitude": 23.0284466,
+      "longitude": 113.751629,
+      "altitude_m": 74.95,
+      "speed_mps": 9.26,
+      "heading_deg": 181.26,
+      "battery_pct": 74.48,
+      "captured_at": "2026-02-27T14:54:38.737704+00:00"
+    },
+    {
+      "latitude": 23.0285503,
+      "longitude": 113.7515258,
+      "altitude_m": 75.0,
+      "speed_mps": 9.46,
+      "heading_deg": 184.32,
+      "battery_pct": 74.36,
+      "captured_at": "2026-02-27T14:54:40.737704+00:00"
+    },
+    {
+      "latitude": 23.0286274,
+      "longitude": 113.7514231,
+      "altitude_m": 74.98,
+      "speed_mps": 9.65,
+      "heading_deg": 187.38,
+      "battery_pct": 74.24,
+      "captured_at": "2026-02-27T14:54:42.737704+00:00"
+    },
+    {
+      "latitude": 23.0286739,
+      "longitude": 113.7513185,
+      "altitude_m": 74.9,
+      "speed_mps": 9.84,
+      "heading_deg": 190.43,
+      "battery_pct": 74.12,
+      "captured_at": "2026-02-27T14:54:44.737704+00:00"
+    },
+    {
+      "latitude": 23.0286873,
+      "longitude": 113.7512092,
+      "altitude_m": 74.75,
+      "speed_mps": 10.04,
+      "heading_deg": 193.49,
+      "battery_pct": 74.0,
+      "captured_at": "2026-02-27T14:54:46.737704+00:00"
+    },
+    {
+      "latitude": 23.0286658,
+      "longitude": 113.751093,
+      "altitude_m": 74.54,
+      "speed_mps": 10.22,
+      "heading_deg": 196.55,
+      "battery_pct": 73.88,
+      "captured_at": "2026-02-27T14:54:48.737704+00:00"
+    },
+    {
+      "latitude": 23.0286092,
+      "longitude": 113.7509678,
+      "altitude_m": 74.28,
+      "speed_mps": 10.41,
+      "heading_deg": 199.6,
+      "battery_pct": 73.76,
+      "captured_at": "2026-02-27T14:54:50.737704+00:00"
+    },
+    {
+      "latitude": 23.0285185,
+      "longitude": 113.7508316,
+      "altitude_m": 73.95,
+      "speed_mps": 10.59,
+      "heading_deg": 202.66,
+      "battery_pct": 73.64,
+      "captured_at": "2026-02-27T14:54:52.737704+00:00"
+    },
+    {
+      "latitude": 23.0283958,
+      "longitude": 113.7506831,
+      "altitude_m": 73.57,
+      "speed_mps": 10.76,
+      "heading_deg": 205.72,
+      "battery_pct": 73.52,
+      "captured_at": "2026-02-27T14:54:54.737704+00:00"
+    },
+    {
+      "latitude": 23.0282445,
+      "longitude": 113.7505214,
+      "altitude_m": 73.14,
+      "speed_mps": 10.93,
+      "heading_deg": 208.77,
+      "battery_pct": 73.4,
+      "captured_at": "2026-02-27T14:54:56.737704+00:00"
+    },
+    {
+      "latitude": 23.0280689,
+      "longitude": 113.7503459,
+      "altitude_m": 72.66,
+      "speed_mps": 11.09,
+      "heading_deg": 211.83,
+      "battery_pct": 73.28,
+      "captured_at": "2026-02-27T14:54:58.737704+00:00"
+    },
+    {
+      "latitude": 23.0278741,
+      "longitude": 113.7501567,
+      "altitude_m": 72.13,
+      "speed_mps": 11.23,
+      "heading_deg": 214.89,
+      "battery_pct": 73.16,
+      "captured_at": "2026-02-27T14:55:00.737704+00:00"
+    },
+    {
+      "latitude": 23.0276658,
+      "longitude": 113.7499544,
+      "altitude_m": 71.57,
+      "speed_mps": 11.37,
+      "heading_deg": 217.94,
+      "battery_pct": 73.04,
+      "captured_at": "2026-02-27T14:55:02.737704+00:00"
+    },
+    {
+      "latitude": 23.0274499,
+      "longitude": 113.74974,
+      "altitude_m": 70.98,
+      "speed_mps": 11.5,
+      "heading_deg": 221.0,
+      "battery_pct": 72.92,
+      "captured_at": "2026-02-27T14:55:04.737704+00:00"
+    }
+  ]
+}

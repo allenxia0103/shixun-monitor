@@ -1,0 +1,26 @@
+﻿{% extends "base.html" %}
+
+{% block body_data %}users{% endblock %}
+{% block page_title %}用户管理{% endblock %}
+{% block page_subtitle %}管理员可禁用账号，控制系统登录权限{% endblock %}
+
+{% block content %}
+<section class="card">
+  <div class="card-title">账号列表</div>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>用户名</th>
+        <th>角色</th>
+        <th>状态</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody id="users-table-body">
+      <tr>
+        <td colspan="4">加载中...</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+{% endblock %}

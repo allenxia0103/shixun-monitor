@@ -1,0 +1,81 @@
+﻿{% extends "base.html" %}
+
+{% block body_data %}dashboard{% endblock %}
+{% block page_title %}系统总览{% endblock %}
+{% block page_subtitle %}多摄像头统一接入、低延迟传输与告警闭环{% endblock %}
+
+{% block content %}
+<section class="grid metrics">
+  <div class="card">
+    <div class="card-title">在线摄像头</div>
+    <div class="metric" id="metric-online">--</div>
+    <div class="metric-desc" id="metric-online-desc">在线率 --</div>
+  </div>
+  <div class="card">
+    <div class="card-title">实时告警</div>
+    <div class="metric" id="metric-alerts">--</div>
+    <div class="metric-desc" id="metric-alerts-desc">紧急 -- / 重要 -- / 一般 --</div>
+  </div>
+  <div class="card">
+    <div class="card-title">视频流</div>
+    <div class="metric" id="metric-streams">--</div>
+    <div class="metric-desc">兼容多协议</div>
+  </div>
+  <div class="card">
+    <div class="card-title">关键片段</div>
+    <div class="metric" id="metric-clips">--</div>
+    <div class="metric-desc">最新归档</div>
+  </div>
+  <div class="card">
+    <div class="card-title">质量告警</div>
+    <div class="metric" id="metric-quality">--</div>
+    <div class="metric-desc" id="metric-quality-desc">主要问题 --</div>
+  </div>
+</section>
+
+<section class="grid two-columns">
+  <div class="card">
+    <div class="card-title">重点监控画面</div>
+    <div class="video-panel">
+      <div class="video-meta" id="dashboard-player-title">未选择视频源</div>
+      <video id="dashboard-player" class="video-player" controls muted playsinline></video>
+      <img id="dashboard-mjpeg" class="video-mjpeg" alt="实时视频流" />
+      <div class="video-tip" id="dashboard-player-tip">暂无可播放视频流</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">告警趋势</div>
+    <div id="dashboard-trend-chart" class="mini-trend-chart">
+      <div class="mini-trend-empty">加载中...</div>
+    </div>
+  </div>
+</section>
+
+<section class="grid two-columns">
+  <div class="card">
+    <div class="card-title">最新告警</div>
+    <ul class="list" id="dashboard-alerts">
+      <li>暂无数据</li>
+    </ul>
+  </div>
+  <div class="card">
+    <div class="card-title">存储策略</div>
+    <ul class="list">
+      <li>紧急：保存 180 天 + 双副本</li>
+      <li>重要：保存 90 天</li>
+      <li>一般：保存 30 天</li>
+    </ul>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-title">质量问题分布（24h）</div>
+  <ul class="list" id="dashboard-quality-issues">
+    <li>暂无数据</li>
+  </ul>
+  <div class="metric-desc" id="dashboard-quality-updated">更新时间 --</div>
+  <div id="dashboard-quality-trend-chart" class="mini-trend-chart quality-trend-chart">
+    <div class="mini-trend-empty">加载中...</div>
+  </div>
+</section>
+{% endblock %}

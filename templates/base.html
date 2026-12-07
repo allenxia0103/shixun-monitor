@@ -1,0 +1,136 @@
+﻿{% load static %}
+{% url 'home' as home_url %}
+{% url 'devices' as devices_url %}
+{% url 'alerts' as alerts_url %}
+{% url 'traffic' as traffic_url %}
+{% url 'environment' as environment_url %}
+{% url 'personnel' as personnel_url %}
+{% url 'alerts-realtime' as alerts_realtime_url %}
+{% url 'storage' as storage_url %}
+{% url 'gis' as gis_url %}
+{% url 'drone' as drone_url %}
+{% url 'users' as users_url %}
+{% url 'system-config' as system_config_url %}
+{% url 'profile' as profile_url %}
+{% url 'logout' as logout_url %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}视频监控管理平台{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/main.css' %}?v=ui-20260516-v11" />
+    {% block head %}{% endblock %}
+  </head>
+  <body
+    data-page="{% block body_data %}{% endblock %}"
+    data-user-id="{{ request.user.id|default:'' }}"
+    data-user-staff="{% if request.user.is_staff %}1{% else %}0{% endif %}"
+  >
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-header">
+            <div class="brand-logo" aria-hidden="true">
+              <svg viewBox="0 0 48 48" role="img" aria-hidden="true">
+                <defs>
+                  <linearGradient id="logoGlow" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#39eadb" />
+                    <stop offset="100%" stop-color="#1bb7ad" />
+                  </linearGradient>
+                </defs>
+                <rect x="6" y="10" width="36" height="26" rx="8" fill="none" stroke="url(#logoGlow)" stroke-width="2.4" />
+                <circle cx="24" cy="23" r="6.5" fill="none" stroke="url(#logoGlow)" stroke-width="2.4" />
+                <path d="M16 8l4 4M32 8l-4 4" fill="none" stroke="url(#logoGlow)" stroke-width="2" />
+                <path d="M10 34h28" fill="none" stroke="url(#logoGlow)" stroke-width="2" />
+              </svg>
+            </div>
+            <div class="brand-title">智警监控</div>
+          </div>
+          <div class="brand-sub">Web 视频管理平台</div>
+        </div>
+        <nav class="nav">
+          <a href="{{ home_url }}" class="nav-item nav-item-single nav-home{% if request.path == home_url %} active{% endif %}">
+            <span class="nav-home-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" role="img" aria-hidden="true">
+                <path d="M3 10.5l9-7 9 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M5 10.5v9h14v-9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M9 19.5v-6h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span>首页</span>
+          </a>
+          <div class="nav-group{% if request.path == devices_url or request.path == storage_url or request.path == gis_url or request.path == drone_url or request.path == traffic_url or request.path == environment_url or request.path == personnel_url or request.path == alerts_url or request.path == alerts_realtime_url %} open{% endif %}" data-group="modules">
+            <button class="nav-group-toggle" type="button">
+              <span class="nav-group-icon">◈</span>
+              <span class="nav-group-title">功能模块</span>
+              <span class="nav-group-arrow">▾</span>
+            </button>
+            <div class="nav-group-items">
+              <a href="{{ devices_url }}" class="nav-item{% if request.path == devices_url %} active{% endif %}">摄像头管理</a>
+              <div class="nav-subgroup{% if request.path == traffic_url or request.path == environment_url or request.path == personnel_url or request.path == alerts_url or request.path == alerts_realtime_url %} open{% endif %}">
+                <button class="nav-subgroup-toggle" type="button">
+                  <span>警情告警</span>
+                  <span class="nav-subgroup-arrow">▾</span>
+                </button>
+                <div class="nav-subgroup-items">
+                  <a href="{{ traffic_url }}" class="nav-item{% if request.path == traffic_url %} active{% endif %}">车辆分析</a>
+                  <a href="{{ environment_url }}" class="nav-item{% if request.path == environment_url %} active{% endif %}">环境分析</a>
+                  <a href="{{ personnel_url }}" class="nav-item{% if request.path == personnel_url %} active{% endif %}">人员分析</a>
+                  <a href="{{ alerts_realtime_url }}" class="nav-item{% if request.path == alerts_realtime_url %} active{% endif %}">实时画面</a>
+                  <a href="{{ alerts_url }}" class="nav-item{% if request.path == alerts_url %} active{% endif %}">告警管理</a>
+                </div>
+              </div>
+              <a href="{{ storage_url }}" class="nav-item{% if request.path == storage_url %} active{% endif %}">智能存储</a>
+              <a href="{{ gis_url }}" class="nav-item{% if request.path == gis_url %} active{% endif %}">GIS 调度</a>
+              <a href="{{ drone_url }}" class="nav-item{% if request.path == drone_url %} active{% endif %}">无人机调度</a>
+            </div>
+          </div>
+          <div class="nav-group{% if request.path == users_url or request.path == system_config_url or request.path == profile_url %} open{% endif %}" data-group="system">
+            <button class="nav-group-toggle" type="button">
+              <span class="nav-group-icon">▦</span>
+              <span class="nav-group-title">系统管理</span>
+              <span class="nav-group-arrow">▾</span>
+            </button>
+            <div class="nav-group-items">
+              {% if request.user.is_staff %}
+              <a href="{{ users_url }}" class="nav-item{% if request.path == users_url %} active{% endif %}">权限与用户</a>
+              <a href="{{ system_config_url }}" class="nav-item{% if request.path == system_config_url %} active{% endif %}">系统配置</a>
+              {% endif %}
+              <a href="{{ profile_url }}" class="nav-item{% if request.path == profile_url %} active{% endif %}">账号设置</a>
+            </div>
+          </div>
+        </nav>
+      </aside>
+      <main class="content">
+        <div class="topbar">
+          <div class="topbar-left">
+            <div class="topbar-heading">
+              <span class="topbar-title">{% block page_title %}系统总览{% endblock %}</span>
+              <span class="topbar-divider">·</span>
+              <span class="topbar-subtitle">{% block page_subtitle %}多摄像头统一接入、低延迟传输与告警闭环{% endblock %}</span>
+            </div>
+          </div>
+          <div class="topbar-right">
+            <span class="topbar-user">{{ request.user.username }}</span>
+            <span class="topbar-role">{% if request.user.is_staff %}管理员{% else %}用户{% endif %}</span>
+            <form method="post" action="{{ logout_url }}" class="topbar-logout-form">
+              {% csrf_token %}
+              <button type="submit" class="topbar-logout">退出登录</button>
+            </form>
+          </div>
+        </div>
+        <header class="page-header">
+          <div class="header-actions">
+            {% block header_actions %}{% endblock %}
+          </div>
+        </header>
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+    {% block scripts %}{% endblock %}
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/flv.js@latest" defer></script>
+    <script src="{% static 'js/app.js' %}?v=ui-20260524-v31" defer></script>
+  </body>
+</html>

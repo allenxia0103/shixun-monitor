@@ -1,0 +1,179 @@
+{
+  "cpu_fast": {
+    "traffic": {
+      "model_path": "models/yolov8n.pt",
+      "model_fallback": "yolov8n.pt",
+      "conf": 0.35,
+      "imgsz": 640,
+      "max_det": 30,
+      "enhance": true
+    },
+    "traffic_overlay": {
+      "model_path": "models/yolov8n.pt",
+      "model_fallback": "yolov8n.pt",
+      "conf": 0.35,
+      "imgsz": 640,
+      "max_det": 30,
+      "enhance": true
+    },
+    "personnel": {
+      "model_path": "models/yolov8n.pt",
+      "model_fallback": "yolov8n.pt",
+      "conf": 0.35,
+      "imgsz": 640,
+      "max_det": 20,
+      "enhance": true,
+      "reid_enabled": true,
+      "reid_weight": 0.35,
+      "gait_enabled": true,
+      "gait_window_frames": 60,
+      "gait_min_frames": 18,
+      "gait_weight": 0.3,
+      "motion_weight": 0.35,
+      "fusion_threshold": 0.56,
+      "track_match_threshold": 0.3,
+      "appearance_ema_alpha": 0.35,
+      "identity_ttl_seconds": 60
+    },
+    "plate": {
+      "model_path": "models/plate.pt",
+      "model_fallback": "models/yolov8n.pt",
+      "conf": 0.35,
+      "imgsz": 640,
+      "enhance": true
+    },
+    "environment": {
+      "model_path": "models/fire_smoke.pt",
+      "model_fallback": "models/fire_smoke.yolov5.pt",
+      "fire_conf": 0.6,
+      "smoke_conf": 0.6,
+      "imgsz": 640,
+      "enhance": true
+    },
+    "pose": {
+      "model_path": "models/yolov8n-pose.pt",
+      "model_fallback": "yolov8n-pose.pt",
+      "conf": 0.35,
+      "imgsz": 640,
+      "max_det": 20
+    }
+  },
+  "cpu_accurate": {
+    "traffic": {
+      "model_path": "models/yolov8s.pt",
+      "model_fallback": "models/yolov8n.pt",
+      "conf": 0.25,
+      "imgsz": 768,
+      "max_det": 50,
+      "enhance": true
+    },
+    "traffic_overlay": {
+      "model_path": "models/yolov8s.pt",
+      "model_fallback": "models/yolov8n.pt",
+      "conf": 0.25,
+      "imgsz": 768,
+      "max_det": 50,
+      "enhance": true
+    },
+    "personnel": {
+      "model_path": "models/yolov8s.pt",
+      "model_fallback": "models/yolov8n.pt",
+      "conf": 0.25,
+      "imgsz": 768,
+      "max_det": 40,
+      "enhance": true,
+      "reid_enabled": true,
+      "reid_weight": 0.4,
+      "gait_enabled": true,
+      "gait_window_frames": 90,
+      "gait_min_frames": 24,
+      "gait_weight": 0.35,
+      "motion_weight": 0.3,
+      "fusion_threshold": 0.58,
+      "track_match_threshold": 0.32,
+      "appearance_ema_alpha": 0.32,
+      "identity_ttl_seconds": 90
+    },
+    "plate": {
+      "model_path": "models/plate.pt",
+      "model_fallback": "models/yolov8n.pt",
+      "conf": 0.3,
+      "imgsz": 640,
+      "enhance": true
+    },
+    "environment": {
+      "model_path": "models/fire_smoke.pt",
+      "model_fallback": "models/fire_smoke.yolov5.pt",
+      "fire_conf": 0.55,
+      "smoke_conf": 0.55,
+      "imgsz": 640,
+      "enhance": true
+    },
+    "pose": {
+      "model_path": "models/yolov8s-pose.pt",
+      "model_fallback": "yolov8n-pose.pt",
+      "conf": 0.25,
+      "imgsz": 768,
+      "max_det": 30
+    }
+  },
+  "cnn_advanced": {
+    "traffic": {
+      "model_path": "yolo11s.pt",
+      "model_fallback": "models/yolov8s.pt",
+      "conf": 0.22,
+      "imgsz": 896,
+      "max_det": 64,
+      "enhance": true
+    },
+    "traffic_overlay": {
+      "model_path": "yolo11s.pt",
+      "model_fallback": "models/yolov8s.pt",
+      "conf": 0.22,
+      "imgsz": 896,
+      "max_det": 64,
+      "enhance": true
+    },
+    "personnel": {
+      "model_path": "yolo11s.pt",
+      "model_fallback": "models/yolov8s.pt",
+      "conf": 0.22,
+      "imgsz": 896,
+      "max_det": 48,
+      "enhance": true,
+      "reid_enabled": true,
+      "reid_weight": 0.45,
+      "gait_enabled": true,
+      "gait_window_frames": 90,
+      "gait_min_frames": 24,
+      "gait_weight": 0.35,
+      "motion_weight": 0.25,
+      "fusion_threshold": 0.6,
+      "track_match_threshold": 0.34,
+      "appearance_ema_alpha": 0.3,
+      "identity_ttl_seconds": 120
+    },
+    "plate": {
+      "model_path": "models/plate.pt",
+      "model_fallback": "models/yolov8s.pt",
+      "conf": 0.3,
+      "imgsz": 768,
+      "enhance": true
+    },
+    "environment": {
+      "model_path": "models/fire_smoke.pt",
+      "model_fallback": "models/fire_smoke.yolov5.pt",
+      "fire_conf": 0.5,
+      "smoke_conf": 0.5,
+      "imgsz": 768,
+      "enhance": true
+    },
+    "pose": {
+      "model_path": "yolo11s-pose.pt",
+      "model_fallback": "models/yolov8s-pose.pt",
+      "conf": 0.25,
+      "imgsz": 896,
+      "max_det": 36
+    }
+  }
+}

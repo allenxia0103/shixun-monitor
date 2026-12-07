@@ -1,0 +1,243 @@
+﻿{% extends "base.html" %}
+
+{% block body_data %}devices{% endblock %}
+{% block page_title %}摄像头管理{% endblock %}
+{% block page_subtitle %}统一接入与分区分警种管理{% endblock %}
+
+{% block content %}
+<section class="grid metrics">
+  <div class="card">
+    <div class="card-title">在线摄像头</div>
+    <div class="metric" id="metric-online">--</div>
+    <div class="metric-desc" id="metric-online-desc">在线率 --</div>
+  </div>
+  <div class="card">
+    <div class="card-title">实时告警</div>
+    <div class="metric" id="metric-alerts">--</div>
+    <div class="metric-desc" id="metric-alerts-desc">紧急 -- / 重要 -- / 一般 --</div>
+  </div>
+  <div class="card">
+    <div class="card-title">视频流</div>
+    <div class="metric" id="metric-streams">--</div>
+    <div class="metric-desc">兼容多协议</div>
+  </div>
+  <div class="card">
+    <div class="card-title">关键片段</div>
+    <div class="metric" id="metric-clips">--</div>
+    <div class="metric-desc">最新归档</div>
+  </div>
+  <div class="card">
+    <div class="card-title">质量告警</div>
+    <div class="metric" id="metric-quality">--</div>
+    <div class="metric-desc" id="metric-quality-desc">主要问题 --</div>
+  </div>
+</section>
+
+<section class="card device-list-card">
+  <div class="card-title">设备列表</div>
+  <div class="table-actions device-table-actions">
+    <div class="view-switch" role="tablist" aria-label="设备视图切换">
+      <button id="devices-view-table" class="btn btn-outline active" type="button">表格视图</button>
+      <button id="devices-view-grouped" class="btn btn-outline" type="button">分组卡片</button>
+    </div>
+    <button id="device-add-btn" class="btn btn-primary">添加设备</button>
+  </div>
+  <div class="table-shell devices-table-shell">
+    <table class="table devices-table">
+      <thead>
+        <tr>
+          <th>设备编号</th>
+          <th>名称</th>
+          <th>状态</th>
+          <th>辖区</th>
+          <th>警种</th>
+          <th>流地址</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody id="devices-table-body">
+        <tr>
+          <td colspan="7">暂无数据</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div id="devices-grouped-view" class="devices-grouped-view hidden">
+    <div class="devices-grouped-empty">暂无数据</div>
+  </div>
+  <div id="devices-pagination" class="pagination devices-pagination hidden">
+    <button id="devices-page-prev" class="btn btn-outline" type="button">上一页</button>
+    <span id="devices-page-text">第 1 / 1 页 · 每页 5 台</span>
+    <button id="devices-page-next" class="btn btn-outline" type="button">下一页</button>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-title">边缘节点状态</div>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>节点ID</th>
+        <th>名称</th>
+        <th>主机/IP</th>
+        <th>运行时</th>
+        <th>版本</th>
+        <th>状态</th>
+        <th>上次心跳</th>
+        <th>能力</th>
+      </tr>
+    </thead>
+    <tbody id="edge-nodes-table-body">
+      <tr>
+        <td colspan="8">暂无数据</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <div class="card-title">边缘节点告警</div>
+  <ul class="list edge-alert-list" id="edge-alerts-list">
+    <li>暂无数据</li>
+  </ul>
+</section>
+
+<div id="device-modal" class="modal hidden">
+  <div class="modal-content device-modal">
+    <span id="device-modal-close" class="modal-close">×</span>
+    <div id="device-modal-title" class="card-title">添加设备</div>
+    <div id="device-form-error" class="auth-error hidden"></div>
+    <form id="device-form" class="form-grid">
+      <input type="hidden" id="device-internal-id" />
+      <div>
+        <label class="auth-label">设备编号</label>
+        <input id="device-device-id" class="input" placeholder="例如：CAM-001" required />
+      </div>
+      <div>
+        <label class="auth-label">设备名称</label>
+        <input id="device-name" class="input" placeholder="例如：camera01" required />
+      </div>
+      <div>
+        <label class="auth-label">状态</label>
+        <select id="device-status" class="input">
+          <option value="online">在线</option>
+          <option value="offline">离线</option>
+          <option value="fault">故障</option>
+        </select>
+      </div>
+      <div>
+        <label class="auth-label">辖区</label>
+        <div class="input-with-action">
+          <select id="device-region" class="input" required></select>
+          <button
+            type="button"
+            id="device-region-add"
+            class="mini-btn icon-btn"
+            aria-label="快速添加辖区"
+            title="快速添加辖区"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 5v14M5 12h14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div>
+        <label class="auth-label">警种</label>
+        <div class="input-with-action">
+          <select id="device-police" class="input" required></select>
+          <button
+            type="button"
+            id="device-police-add"
+            class="mini-btn icon-btn"
+            aria-label="快速添加警种"
+            title="快速添加警种"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 5v14M5 12h14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div>
+        <label class="auth-label">流地址</label>
+        <input id="device-stream" class="input" placeholder="http://172.22.14.90:81/stream" />
+      </div>
+      <div>
+        <label class="auth-label">IP 地址</label>
+        <input id="device-ip" class="input" placeholder="172.22.14.90" />
+      </div>
+      <div>
+        <label class="auth-label">经度</label>
+        <input id="device-lon" class="input" placeholder="116.397428" />
+      </div>
+      <div>
+        <label class="auth-label">纬度</label>
+        <input id="device-lat" class="input" placeholder="39.90923" />
+      </div>
+      <div class="form-actions">
+        <button type="submit" id="device-form-submit" class="btn btn-primary">保存</button>
+        <button type="button" id="device-modal-cancel" class="btn btn-outline">取消</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<section class="grid two-columns">
+  <div class="card">
+    <div class="card-title">实时预览</div>
+    <div class="video-panel">
+      <div class="video-meta" id="device-player-title">未选择设备</div>
+      <video id="device-player" class="video-player" controls muted playsinline></video>
+      <img id="device-mjpeg" class="video-mjpeg" alt="实时视频流" />
+      <div class="video-tip" id="device-player-tip">暂无可播放视频流</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">告警趋势</div>
+    <div id="devices-trend-chart" class="mini-trend-chart">
+      <div class="mini-trend-empty">加载中...</div>
+    </div>
+  </div>
+</section>
+
+<section class="grid two-columns">
+  <div class="card">
+    <div class="card-title">最新告警</div>
+    <ul class="list" id="dashboard-alerts">
+      <li>暂无数据</li>
+    </ul>
+  </div>
+  <div class="card">
+    <div class="card-title">存储策略</div>
+    <ul class="list">
+      <li>紧急：保存 180 天 + 双副本</li>
+      <li>重要：保存 90 天</li>
+      <li>一般：保存 30 天</li>
+    </ul>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-title">质量问题分布（24h）</div>
+  <ul class="list" id="dashboard-quality-issues">
+    <li>暂无数据</li>
+  </ul>
+  <div class="metric-desc" id="dashboard-quality-updated">更新时间 --</div>
+  <div id="devices-quality-trend-chart" class="mini-trend-chart quality-trend-chart">
+    <div class="mini-trend-empty">加载中...</div>
+  </div>
+</section>
+{% endblock %}

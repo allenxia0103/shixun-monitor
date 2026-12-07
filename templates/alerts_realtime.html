@@ -1,0 +1,1146 @@
+{% extends "base.html" %}
+
+{% block title %}实时画面{% endblock %}
+{% block body_data %}alerts-realtime{% endblock %}
+{% block page_title %}实时画面{% endblock %}
+{% block page_subtitle %}ESP32 单路实时流 · YOLO 联合识别 车辆/人员/火焰/烟雾{% endblock %}
+
+{% block head %}
+<style>
+  .alerts-realtime-single {
+    gap: 16px;
+  }
+
+  .alerts-realtime-kpis {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .alerts-realtime-kpi {
+    border: 1px solid #dbe7f2;
+    border-radius: 12px;
+    background: #f7fbff;
+    padding: 10px 12px;
+  }
+
+  .alerts-realtime-kpi-title {
+    color: #5c7289;
+    font-size: 12px;
+  }
+
+  .alerts-realtime-kpi-value {
+    margin-top: 6px;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.1;
+    color: #0f2a44;
+  }
+
+  .alerts-realtime-kpi-sub {
+    margin-top: 4px;
+    color: #5c7289;
+    font-size: 12px;
+  }
+
+  .alerts-realtime-stage {
+    position: relative;
+    width: 100%;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid #d7e6f5;
+    background: #081324;
+    min-height: min(72vh, 680px);
+  }
+
+  .alerts-realtime-stage img {
+    display: block;
+    width: 100%;
+    height: min(72vh, 680px);
+    object-fit: contain;
+    background: #081324;
+  }
+
+  .alerts-realtime-stage-hint {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #e9f8f8;
+    background: rgba(9, 18, 33, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(3px);
+  }
+
+  .alerts-realtime-stream-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .alerts-realtime-stream-meta .traffic-live-meta {
+    font-size: 13px;
+  }
+
+  .alerts-realtime-stream-meta .traffic-status {
+    min-width: 64px;
+    text-align: center;
+  }
+
+  .alerts-realtime-record-panel {
+    margin-top: 14px;
+    border: 1px solid #dbe7f2;
+    border-radius: 12px;
+    background: #f8fbff;
+    padding: 12px;
+  }
+
+  .alerts-realtime-record-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #16324f;
+    margin-bottom: 10px;
+  }
+
+  .alerts-realtime-record-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .alerts-realtime-record-duration {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #4b6079;
+    font-size: 13px;
+  }
+
+  .alerts-realtime-record-duration input {
+    width: 94px;
+    border: 1px solid #c6d8ea;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 13px;
+    outline: none;
+    background: #fff;
+    color: #12304f;
+  }
+
+  .alerts-realtime-record-btn {
+    border: 1px solid #c7d9eb;
+    background: #fff;
+    color: #12324f;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .alerts-realtime-record-btn.primary {
+    border-color: #2f74ff;
+    color: #fff;
+    background: linear-gradient(135deg, #2f74ff 0%, #1859d9 100%);
+  }
+
+  .alerts-realtime-record-btn.warn {
+    border-color: #f3b95a;
+    background: #fff8eb;
+    color: #9a5c00;
+  }
+
+  .alerts-realtime-record-btn.danger {
+    border-color: #e67f7f;
+    background: #fff1f1;
+    color: #b62f2f;
+  }
+
+  .alerts-realtime-record-btn:disabled {
+    opacity: 0.52;
+    cursor: not-allowed;
+  }
+
+  .alerts-realtime-record-status {
+    margin-left: auto;
+    font-size: 13px;
+    color: #34506e;
+    min-width: 210px;
+    text-align: right;
+  }
+
+  .alerts-realtime-record-status.error {
+    color: #c03434;
+  }
+
+  .alerts-realtime-record-note {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #5f738c;
+  }
+
+  .alerts-realtime-hidden-source {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+    left: -9999px;
+    top: -9999px;
+  }
+
+  .alerts-realtime-recordings {
+    margin-top: 16px;
+    border: 1px solid #dbe7f2;
+    border-radius: 12px;
+    background: #fff;
+    padding: 14px;
+  }
+
+  .alerts-realtime-recordings-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+
+  .alerts-realtime-recordings-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #16324f;
+  }
+
+  .alerts-realtime-recordings-total {
+    font-size: 12px;
+    color: #5e748d;
+  }
+
+  .alerts-realtime-recordings-empty {
+    padding: 18px;
+    border: 1px dashed #cfddec;
+    border-radius: 10px;
+    color: #617790;
+    font-size: 13px;
+    background: #f9fcff;
+    text-align: center;
+  }
+
+  .alerts-realtime-recordings-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .alerts-realtime-record-item {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid #d9e6f2;
+    border-radius: 12px;
+    padding: 10px 12px;
+    background: #fbfdff;
+  }
+
+  .alerts-realtime-record-preview {
+    width: 240px;
+  }
+
+  .alerts-realtime-record-video {
+    width: 100%;
+    height: 136px;
+    border-radius: 8px;
+    background: #071325;
+    display: block;
+    object-fit: cover;
+  }
+
+  .alerts-realtime-record-meta {
+    display: grid;
+    gap: 3px;
+    font-size: 12px;
+    color: #425a74;
+    min-width: 0;
+  }
+
+  .alerts-realtime-record-name {
+    font-weight: 700;
+    color: #17324f;
+    word-break: break-all;
+    font-size: 13px;
+    line-height: 1.3;
+  }
+
+  .alerts-realtime-record-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    align-items: flex-end;
+    justify-self: end;
+  }
+
+  .alerts-realtime-record-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 64px;
+    padding: 5px 10px;
+    border-radius: 7px;
+    border: 1px solid #c7d8ea;
+    background: #fff;
+    color: #1e4f8a;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .alerts-realtime-record-pagination {
+    margin-top: 12px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .alerts-realtime-page-btn {
+    border: 1px solid #c8d9eb;
+    border-radius: 7px;
+    background: #fff;
+    color: #1a3e64;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .alerts-realtime-page-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .alerts-realtime-page-info {
+    font-size: 12px;
+    color: #5f7690;
+  }
+
+  @media (max-width: 1200px) {
+    .alerts-realtime-kpis {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 980px) {
+    .alerts-realtime-record-item {
+      grid-template-columns: 200px minmax(0, 1fr) auto;
+      gap: 10px;
+    }
+
+    .alerts-realtime-record-preview {
+      width: 200px;
+    }
+
+    .alerts-realtime-record-video {
+      height: 112px;
+    }
+  }
+
+  @media (max-width: 780px) {
+    .alerts-realtime-kpis {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .alerts-realtime-record-status {
+      margin-left: 0;
+      min-width: 100%;
+      text-align: left;
+    }
+
+    .alerts-realtime-record-item {
+      grid-template-columns: 1fr;
+      align-items: start;
+      gap: 8px;
+    }
+
+    .alerts-realtime-record-preview {
+      width: 100%;
+    }
+
+    .alerts-realtime-record-video {
+      height: auto;
+      aspect-ratio: 16 / 9;
+      object-fit: contain;
+      background: #081324;
+    }
+
+    .alerts-realtime-record-actions {
+      flex-direction: row;
+      justify-self: start;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div
+  class="traffic-layout alerts-realtime-single"
+  id="alerts-realtime-page"
+  data-overlay-stream-api="{{ alerts_realtime_stream_api }}"
+  data-live-api="{{ alerts_realtime_live_api }}"
+  data-source-stream-api="{{ alerts_realtime_source_stream_api }}"
+  data-recordings-api="{{ alerts_realtime_recordings_api }}"
+  data-device-id="{{ filter_device_id|default:'' }}"
+>
+  <section class="traffic-panel">
+    <div class="traffic-panel-header">
+      <div>
+        <div class="traffic-panel-title">ESP32 实时识别画面</div>
+        <div class="traffic-panel-sub">单路视频流，实时框选并标注类别与置信度</div>
+      </div>
+    </div>
+
+    <div class="alerts-realtime-stream-meta">
+      <span class="traffic-pill">YOLO 在线识别</span>
+      <span class="traffic-status" id="alerts-realtime-stream-status">连接中</span>
+      <span class="traffic-live-meta">{{ alerts_realtime_device_name|default:"ESP32" }} · 单路实时流</span>
+      <span class="traffic-live-meta" id="alerts-realtime-updated-at">最近更新 --</span>
+      <span class="traffic-live-meta" id="alerts-realtime-runtime-status">准备中</span>
+    </div>
+
+    <div class="alerts-realtime-kpis">
+      <div class="alerts-realtime-kpi">
+        <div class="alerts-realtime-kpi-title">车辆</div>
+        <div class="alerts-realtime-kpi-value"><span id="alerts-realtime-vehicle-count">0</span></div>
+        <div class="alerts-realtime-kpi-sub">vehicle</div>
+      </div>
+      <div class="alerts-realtime-kpi">
+        <div class="alerts-realtime-kpi-title">人员</div>
+        <div class="alerts-realtime-kpi-value"><span id="alerts-realtime-person-count">0</span></div>
+        <div class="alerts-realtime-kpi-sub">person</div>
+      </div>
+      <div class="alerts-realtime-kpi">
+        <div class="alerts-realtime-kpi-title">火焰</div>
+        <div class="alerts-realtime-kpi-value"><span id="alerts-realtime-fire-count">0</span></div>
+        <div class="alerts-realtime-kpi-sub">fire</div>
+      </div>
+      <div class="alerts-realtime-kpi">
+        <div class="alerts-realtime-kpi-title">烟雾</div>
+        <div class="alerts-realtime-kpi-value"><span id="alerts-realtime-smoke-count">0</span></div>
+        <div class="alerts-realtime-kpi-sub">smoke</div>
+      </div>
+      <div class="alerts-realtime-kpi">
+        <div class="alerts-realtime-kpi-title">识别总目标</div>
+        <div class="alerts-realtime-kpi-value"><span id="alerts-realtime-total-count">0</span></div>
+        <div class="alerts-realtime-kpi-sub" id="alerts-realtime-fire-smoke-sub">火焰 0 + 烟雾 0</div>
+      </div>
+    </div>
+
+    <div class="alerts-realtime-stage">
+      <img
+        id="alerts-realtime-stream"
+        alt="ESP32 实时识别画面"
+      />
+      <div class="alerts-realtime-stage-hint">框内显示: 类别 + 置信度</div>
+    </div>
+
+    <div class="alerts-realtime-record-panel">
+      <div class="alerts-realtime-record-title">实时视频录制（无框原始流）</div>
+      <div class="alerts-realtime-record-controls">
+        <label class="alerts-realtime-record-duration">
+          <span>录制时长(秒)</span>
+          <input id="alerts-realtime-record-duration" type="number" min="5" max="3600" step="5" value="30" />
+        </label>
+        <button class="alerts-realtime-record-btn primary" id="alerts-realtime-record-start" type="button">开始</button>
+        <button class="alerts-realtime-record-btn warn" id="alerts-realtime-record-pause" type="button" disabled>暂停</button>
+        <button class="alerts-realtime-record-btn danger" id="alerts-realtime-record-stop" type="button" disabled>停止并保存</button>
+        <div class="alerts-realtime-record-status" id="alerts-realtime-record-status">等待开始录制</div>
+      </div>
+      <div class="alerts-realtime-record-note">录制源为未加检测框的原始流，保存目录：`media/realtime_recordings/`</div>
+    </div>
+
+    <section class="alerts-realtime-recordings">
+      <div class="alerts-realtime-recordings-head">
+        <div class="alerts-realtime-recordings-title">已保存视频</div>
+        <div class="alerts-realtime-recordings-total" id="alerts-realtime-recordings-total">共 0 条</div>
+      </div>
+      <div class="alerts-realtime-recordings-empty" id="alerts-realtime-recordings-empty">暂无录制视频</div>
+      <div class="alerts-realtime-recordings-list" id="alerts-realtime-recordings-list"></div>
+      <div class="alerts-realtime-record-pagination" id="alerts-realtime-recordings-pagination"></div>
+    </section>
+  </section>
+
+  <img id="alerts-realtime-source-stream" class="alerts-realtime-hidden-source" alt="" aria-hidden="true" />
+  <canvas id="alerts-realtime-record-canvas" class="alerts-realtime-hidden-source" aria-hidden="true"></canvas>
+</div>
+
+<script>
+(() => {
+  const pageEl = document.getElementById("alerts-realtime-page");
+  const streamEl = document.getElementById("alerts-realtime-stream");
+  const streamStatusEl = document.getElementById("alerts-realtime-stream-status");
+  const runtimeEl = document.getElementById("alerts-realtime-runtime-status");
+  const updatedAtEl = document.getElementById("alerts-realtime-updated-at");
+  const vehicleEl = document.getElementById("alerts-realtime-vehicle-count");
+  const personEl = document.getElementById("alerts-realtime-person-count");
+  const fireEl = document.getElementById("alerts-realtime-fire-count");
+  const smokeEl = document.getElementById("alerts-realtime-smoke-count");
+  const totalEl = document.getElementById("alerts-realtime-total-count");
+  const fireSmokeSubEl = document.getElementById("alerts-realtime-fire-smoke-sub");
+
+  const sourceStreamEl = document.getElementById("alerts-realtime-source-stream");
+  const recordCanvas = document.getElementById("alerts-realtime-record-canvas");
+  const durationInput = document.getElementById("alerts-realtime-record-duration");
+  const startBtn = document.getElementById("alerts-realtime-record-start");
+  const pauseBtn = document.getElementById("alerts-realtime-record-pause");
+  const stopBtn = document.getElementById("alerts-realtime-record-stop");
+  const recordStatusEl = document.getElementById("alerts-realtime-record-status");
+  const recordingsTotalEl = document.getElementById("alerts-realtime-recordings-total");
+  const recordingsEmptyEl = document.getElementById("alerts-realtime-recordings-empty");
+  const recordingsListEl = document.getElementById("alerts-realtime-recordings-list");
+  const recordingsPaginationEl = document.getElementById("alerts-realtime-recordings-pagination");
+
+  const overlayStreamApi =
+    (pageEl?.dataset.overlayStreamApi || "").trim() || "/api/alerts/realtime/overlay/stream/";
+  const liveApiRaw = (pageEl?.dataset.liveApi || "").trim() || "/api/alerts/realtime/live/";
+  const sourceStreamApi = (pageEl?.dataset.sourceStreamApi || "").trim() || "/api/alerts/realtime/source/stream/";
+  const recordingsApi = (pageEl?.dataset.recordingsApi || "").trim() || "/api/alerts/realtime/recordings/";
+  const pageDeviceId = (pageEl?.dataset.deviceId || "").trim();
+
+  const liveApi = liveApiRaw.includes("?")
+    ? `${liveApiRaw}&max_age_seconds=3`
+    : `${liveApiRaw}?max_age_seconds=3`;
+
+  const appendNoCacheToken = (url) => {
+    const raw = String(url || "").trim();
+    if (!raw) return "";
+    const sep = raw.includes("?") ? "&" : "?";
+    return `${raw}${sep}t=${Date.now()}`;
+  };
+
+  const waitStreamCooldown = async () => {
+    let cooldownUntil = 0;
+    try {
+      cooldownUntil = Number(localStorage.getItem("streamCooldownUntil") || 0);
+    } catch (_err) {
+      cooldownUntil = 0;
+    }
+    const now = Date.now();
+    if (!Number.isFinite(cooldownUntil) || cooldownUntil <= now) return;
+    await new Promise((resolve) => {
+      setTimeout(resolve, Math.max(120, cooldownUntil - now));
+    });
+  };
+
+  const recordState = {
+    isRecording: false,
+    isPaused: false,
+    startedAtMs: 0,
+    pausedAtMs: 0,
+    pausedTotalMs: 0,
+    finalElapsedMs: 0,
+    chunks: [],
+    mediaRecorder: null,
+    captureStream: null,
+    drawRaf: 0,
+    timer: null,
+    autoStopTimer: null,
+    currentPage: 1,
+    totalPages: 1,
+  };
+
+  const getCookieValue = (name) => {
+    const key = String(name || "").trim();
+    if (!key || !document?.cookie) return "";
+    const parts = document.cookie.split(";");
+    for (const raw of parts) {
+      const item = raw.trim();
+      if (!item) continue;
+      const idx = item.indexOf("=");
+      const cookieName = idx >= 0 ? item.slice(0, idx).trim() : item;
+      if (cookieName !== key) continue;
+      const val = idx >= 0 ? item.slice(idx + 1) : "";
+      try {
+        return decodeURIComponent(val);
+      } catch (_err) {
+        return val;
+      }
+    }
+    return "";
+  };
+
+  const escapeHtml = (value) =>
+    String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+
+  const formatDuration = (seconds) => {
+    const total = Math.max(0, Math.round(Number(seconds || 0)));
+    const mm = String(Math.floor(total / 60)).padStart(2, "0");
+    const ss = String(total % 60).padStart(2, "0");
+    return `${mm}:${ss}`;
+  };
+
+  const formatSize = (bytes) => {
+    const size = Math.max(0, Number(bytes || 0));
+    if (size >= 1024 * 1024) return `${(size / (1024 * 1024)).toFixed(2)} MB`;
+    if (size >= 1024) return `${(size / 1024).toFixed(1)} KB`;
+    return `${Math.round(size)} B`;
+  };
+
+  const setRecordStatus = (text, isError = false) => {
+    if (!recordStatusEl) return;
+    recordStatusEl.textContent = String(text || "");
+    recordStatusEl.classList.toggle("error", Boolean(isError));
+  };
+
+  const setRecordButtonsIdle = () => {
+    if (startBtn) startBtn.disabled = false;
+    if (pauseBtn) {
+      pauseBtn.disabled = true;
+      pauseBtn.textContent = "暂停";
+    }
+    if (stopBtn) stopBtn.disabled = true;
+  };
+
+  const setRecordButtonsRecording = () => {
+    if (startBtn) startBtn.disabled = true;
+    if (pauseBtn) pauseBtn.disabled = false;
+    if (stopBtn) stopBtn.disabled = false;
+  };
+
+  const applyPayload = (payload) => {
+    const vehicle = Math.max(0, Math.round(Number(payload?.vehicle_count || 0)));
+    const person = Math.max(0, Math.round(Number(payload?.person_count || 0)));
+    const fire = Math.max(0, Math.round(Number(payload?.fire_count || 0)));
+    const smoke = Math.max(0, Math.round(Number(payload?.smoke_count || 0)));
+    const total = Math.max(0, Math.round(Number(payload?.total_count || 0)));
+    const fallback = payload?.ok === false || String(payload?.source || "").includes("fallback");
+
+    if (vehicleEl) vehicleEl.textContent = String(vehicle);
+    if (personEl) personEl.textContent = String(person);
+    if (fireEl) fireEl.textContent = String(fire);
+    if (smokeEl) smokeEl.textContent = String(smoke);
+    if (totalEl) totalEl.textContent = String(total);
+    if (fireSmokeSubEl) fireSmokeSubEl.textContent = `火焰 ${fire} + 烟雾 ${smoke}`;
+    if (updatedAtEl) updatedAtEl.textContent = `最近更新 ${payload?.updated_at || "--"}`;
+
+    if (runtimeEl) {
+      runtimeEl.classList.remove("up", "down");
+      runtimeEl.classList.add(fallback ? "down" : "up");
+      runtimeEl.textContent = fallback ? "识别回退" : "YOLO 运行中";
+    }
+  };
+
+  const pullLive = async () => {
+    try {
+      const resp = await fetch(liveApi, {
+        headers: { "X-Requested-With": "XMLHttpRequest" },
+        credentials: "same-origin",
+        cache: "no-store",
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data?.error || `request_failed:${resp.status}`);
+      applyPayload(data);
+    } catch (err) {
+      console.error(err);
+      if (runtimeEl) {
+        runtimeEl.classList.remove("up");
+        runtimeEl.classList.add("down");
+        runtimeEl.textContent = "同步失败";
+      }
+    }
+  };
+
+  const getElapsedMs = () => {
+    if (!recordState.isRecording) return Math.max(0, Number(recordState.finalElapsedMs || 0));
+    const now = Date.now();
+    let elapsed = now - recordState.startedAtMs - recordState.pausedTotalMs;
+    if (recordState.isPaused && recordState.pausedAtMs > 0) {
+      elapsed -= now - recordState.pausedAtMs;
+    }
+    return Math.max(0, elapsed);
+  };
+
+  const updateRecordRuntime = () => {
+    if (!recordState.isRecording) return;
+    const elapsedSec = Math.floor(getElapsedMs() / 1000);
+    const targetSec = Math.max(1, Number(durationInput?.value || 0));
+    const remainSec = Math.max(0, targetSec - elapsedSec);
+    const stateText = recordState.isPaused ? "已暂停" : "录制中";
+    setRecordStatus(`${stateText} ${formatDuration(elapsedSec)} / ${formatDuration(targetSec)}，剩余 ${formatDuration(remainSec)}`);
+  };
+
+  const stopDrawLoop = () => {
+    if (recordState.drawRaf) {
+      cancelAnimationFrame(recordState.drawRaf);
+      recordState.drawRaf = 0;
+    }
+  };
+
+  const drawSourceFrame = () => {
+    if (!recordState.isRecording) return;
+    try {
+      const width = Number(sourceStreamEl?.naturalWidth || 0);
+      const height = Number(sourceStreamEl?.naturalHeight || 0);
+      if (width > 0 && height > 0 && recordCanvas) {
+        if (recordCanvas.width !== width || recordCanvas.height !== height) {
+          recordCanvas.width = width;
+          recordCanvas.height = height;
+        }
+        const ctx = recordCanvas.getContext("2d", { alpha: false });
+        if (ctx) ctx.drawImage(sourceStreamEl, 0, 0, width, height);
+      }
+    } catch (_err) {
+      // noop
+    }
+    recordState.drawRaf = requestAnimationFrame(drawSourceFrame);
+  };
+
+  const stopRecordingInternal = (manual = true) => {
+    if (!recordState.isRecording) return;
+    if (recordState.autoStopTimer) {
+      clearTimeout(recordState.autoStopTimer);
+      recordState.autoStopTimer = null;
+    }
+    if (recordState.timer) {
+      clearInterval(recordState.timer);
+      recordState.timer = null;
+    }
+
+    recordState.finalElapsedMs = getElapsedMs();
+    recordState.isRecording = false;
+    recordState.isPaused = false;
+    recordState.pausedAtMs = 0;
+
+    if (manual) {
+      setRecordStatus("正在保存视频...");
+    } else {
+      setRecordStatus("录制结束，正在保存...");
+    }
+
+    try {
+      if (recordState.mediaRecorder && recordState.mediaRecorder.state !== "inactive") {
+        recordState.mediaRecorder.stop();
+      }
+    } catch (err) {
+      console.error(err);
+      setRecordStatus("停止录制失败", true);
+      setRecordButtonsIdle();
+    }
+  };
+
+  const uploadRecording = async (blob, startedAtIso, endedAtIso, durationSeconds) => {
+    const formData = new FormData();
+    const fallbackDevice = pageDeviceId || "CAM-001";
+    const fileName = `${fallbackDevice || "camera"}_${Date.now()}.webm`;
+    formData.append("video", blob, fileName);
+    formData.append("device_id", fallbackDevice);
+    formData.append("started_at", startedAtIso);
+    formData.append("ended_at", endedAtIso);
+    formData.append("duration_seconds", String(durationSeconds));
+
+    const headers = { "X-Requested-With": "XMLHttpRequest" };
+    const csrfToken = getCookieValue("csrftoken");
+    if (csrfToken) headers["X-CSRFToken"] = csrfToken;
+
+    const response = await fetch(recordingsApi, {
+      method: "POST",
+      headers,
+      body: formData,
+      credentials: "same-origin",
+    });
+
+    let payload = {};
+    try {
+      payload = await response.json();
+    } catch (_err) {
+      payload = {};
+    }
+
+    if (!response.ok) {
+      throw new Error(payload?.error || `upload_failed:${response.status}`);
+    }
+    return payload;
+  };
+
+  const waitForSourceReady = async (timeoutMs = 5000) => {
+    if (Number(sourceStreamEl?.naturalWidth || 0) > 0 && Number(sourceStreamEl?.naturalHeight || 0) > 0) {
+      return true;
+    }
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = (ok) => {
+        if (done) return;
+        done = true;
+        sourceStreamEl?.removeEventListener("load", onLoad);
+        sourceStreamEl?.removeEventListener("error", onError);
+        clearTimeout(timer);
+        resolve(ok);
+      };
+      const onLoad = () => finish(true);
+      const onError = () => finish(false);
+      sourceStreamEl?.addEventListener("load", onLoad, { once: true });
+      sourceStreamEl?.addEventListener("error", onError, { once: true });
+      const timer = setTimeout(() => finish(false), Math.max(500, timeoutMs));
+    });
+  };
+
+  const startRecording = async () => {
+    if (recordState.isRecording) return;
+    if (!window.MediaRecorder || !recordCanvas?.captureStream) {
+      setRecordStatus("当前浏览器不支持录制", true);
+      return;
+    }
+
+    let durationSec = 30;
+    try {
+      durationSec = Math.round(Number(durationInput?.value || 30));
+    } catch (_err) {
+      durationSec = 30;
+    }
+    durationSec = Math.max(5, Math.min(3600, durationSec));
+    if (durationInput) durationInput.value = String(durationSec);
+
+    if (sourceStreamEl && !sourceStreamEl.getAttribute("src")) {
+      await waitStreamCooldown();
+      sourceStreamEl.setAttribute("src", appendNoCacheToken(sourceStreamApi));
+    }
+
+    const ready = await waitForSourceReady();
+    if (!ready && Number(sourceStreamEl?.naturalWidth || 0) <= 0) {
+      setRecordStatus("原始流未就绪，请稍后重试", true);
+      return;
+    }
+
+    recordState.chunks = [];
+    recordState.startedAtMs = Date.now();
+    recordState.pausedAtMs = 0;
+    recordState.pausedTotalMs = 0;
+    recordState.finalElapsedMs = 0;
+    recordState.isRecording = true;
+    recordState.isPaused = false;
+
+    drawSourceFrame();
+
+    let options = {};
+    if (window.MediaRecorder.isTypeSupported("video/webm;codecs=vp8,opus")) {
+      options = { mimeType: "video/webm;codecs=vp8,opus" };
+    } else if (window.MediaRecorder.isTypeSupported("video/webm")) {
+      options = { mimeType: "video/webm" };
+    }
+
+    recordState.captureStream = recordCanvas.captureStream(20);
+    recordState.mediaRecorder = new MediaRecorder(recordState.captureStream, options);
+
+    recordState.mediaRecorder.ondataavailable = (event) => {
+      if (event.data && event.data.size > 0) {
+        recordState.chunks.push(event.data);
+      }
+    };
+
+    recordState.mediaRecorder.onerror = (event) => {
+      console.error(event);
+      setRecordStatus("录制失败", true);
+      setRecordButtonsIdle();
+    };
+
+    recordState.mediaRecorder.onstop = async () => {
+      stopDrawLoop();
+
+      if (recordState.captureStream) {
+        for (const track of recordState.captureStream.getTracks()) {
+          try {
+            track.stop();
+          } catch (_err) {
+            // noop
+          }
+        }
+      }
+
+      if (sourceStreamEl) {
+        sourceStreamEl.removeAttribute("src");
+      }
+
+      const blobType = recordState.chunks[0]?.type || "video/webm";
+      const blob = new Blob(recordState.chunks, { type: blobType });
+      const elapsedSec = Math.max(1, Math.round(recordState.finalElapsedMs / 1000));
+      const startedAtIso = new Date(recordState.startedAtMs).toISOString();
+      const endedAtIso = new Date(recordState.startedAtMs + recordState.finalElapsedMs).toISOString();
+
+      setRecordButtonsIdle();
+
+      if (!blob || blob.size <= 0) {
+        setRecordStatus("录制文件为空，请重试", true);
+        return;
+      }
+
+      try {
+        await uploadRecording(blob, startedAtIso, endedAtIso, elapsedSec);
+        setRecordStatus(`已保存，时长 ${formatDuration(elapsedSec)}，大小 ${formatSize(blob.size)}`);
+        await loadRecordings(1);
+      } catch (err) {
+        console.error(err);
+        setRecordStatus(`保存失败: ${err?.message || "unknown"}`, true);
+      }
+    };
+
+    recordState.mediaRecorder.start(400);
+    recordState.timer = setInterval(updateRecordRuntime, 250);
+    recordState.autoStopTimer = setTimeout(() => {
+      stopRecordingInternal(false);
+    }, durationSec * 1000);
+
+    setRecordButtonsRecording();
+    setRecordStatus(`录制中 00:00 / ${formatDuration(durationSec)}，剩余 ${formatDuration(durationSec)}`);
+  };
+
+  const togglePause = () => {
+    if (!recordState.isRecording || !recordState.mediaRecorder) return;
+
+    if (!recordState.isPaused) {
+      if (recordState.mediaRecorder.state === "recording") {
+        recordState.mediaRecorder.pause();
+        recordState.isPaused = true;
+        recordState.pausedAtMs = Date.now();
+        if (pauseBtn) pauseBtn.textContent = "继续";
+        setRecordStatus(`已暂停 ${formatDuration(Math.floor(getElapsedMs() / 1000))}`);
+      }
+      return;
+    }
+
+    if (recordState.mediaRecorder.state === "paused") {
+      recordState.mediaRecorder.resume();
+      if (recordState.pausedAtMs > 0) {
+        recordState.pausedTotalMs += Date.now() - recordState.pausedAtMs;
+      }
+      recordState.pausedAtMs = 0;
+      recordState.isPaused = false;
+      if (pauseBtn) pauseBtn.textContent = "暂停";
+      updateRecordRuntime();
+    }
+  };
+
+  const buildApiUrlWithPage = (page) => {
+    const current = String(recordingsApi || "/api/alerts/realtime/recordings/");
+    const sep = current.includes("?") ? "&" : "?";
+    return `${current}${sep}page=${Math.max(1, page)}&page_size=5`;
+  };
+
+  const renderPagination = (payload) => {
+    if (!recordingsPaginationEl) return;
+    const page = Math.max(1, Number(payload?.page || 1));
+    const totalPages = Math.max(1, Number(payload?.total_pages || 1));
+    recordState.currentPage = page;
+    recordState.totalPages = totalPages;
+
+    recordingsPaginationEl.innerHTML = "";
+    if (totalPages <= 1) return;
+
+    const prevBtn = document.createElement("button");
+    prevBtn.type = "button";
+    prevBtn.className = "alerts-realtime-page-btn";
+    prevBtn.textContent = "上一页";
+    prevBtn.disabled = page <= 1;
+    prevBtn.addEventListener("click", () => loadRecordings(page - 1));
+
+    const nextBtn = document.createElement("button");
+    nextBtn.type = "button";
+    nextBtn.className = "alerts-realtime-page-btn";
+    nextBtn.textContent = "下一页";
+    nextBtn.disabled = page >= totalPages;
+    nextBtn.addEventListener("click", () => loadRecordings(page + 1));
+
+    const info = document.createElement("span");
+    info.className = "alerts-realtime-page-info";
+    info.textContent = `第 ${page} / ${totalPages} 页`;
+
+    recordingsPaginationEl.appendChild(prevBtn);
+    recordingsPaginationEl.appendChild(nextBtn);
+    recordingsPaginationEl.appendChild(info);
+  };
+
+  const renderRecordings = (payload) => {
+    const items = Array.isArray(payload?.items) ? payload.items : [];
+    const total = Math.max(0, Number(payload?.total || 0));
+
+    if (recordingsTotalEl) recordingsTotalEl.textContent = `共 ${total} 条`;
+
+    if (!recordingsListEl || !recordingsEmptyEl) return;
+
+    recordingsListEl.innerHTML = "";
+    if (!items.length) {
+      recordingsEmptyEl.style.display = "block";
+      recordingsEmptyEl.textContent = "暂无录制视频";
+      renderPagination(payload);
+      return;
+    }
+
+    recordingsEmptyEl.style.display = "none";
+
+    const html = items
+      .map((item) => {
+        const videoUrl = String(item?.video_url || "");
+        const downloadUrl = String(item?.download_url || videoUrl || "");
+        const fileName = escapeHtml(item?.file_name || "未命名视频");
+        const durationText = formatDuration(Number(item?.duration_seconds || 0));
+        const sizeText = formatSize(item?.size_bytes || 0);
+        const startText = escapeHtml(item?.start_time_local || "--");
+        const endText = escapeHtml(item?.end_time_local || "--");
+
+        return `
+          <article class="alerts-realtime-record-item">
+            <div class="alerts-realtime-record-preview">
+              <video class="alerts-realtime-record-video" src="${escapeHtml(videoUrl)}" controls preload="metadata"></video>
+            </div>
+            <div class="alerts-realtime-record-meta">
+              <div class="alerts-realtime-record-name">${fileName}</div>
+              <div>开始: ${startText}</div>
+              <div>结束: ${endText}</div>
+              <div>时长: ${durationText} · 大小: ${sizeText}</div>
+            </div>
+            <div class="alerts-realtime-record-actions">
+              <a class="alerts-realtime-record-link" href="${escapeHtml(videoUrl)}" target="_blank" rel="noopener">播放</a>
+              <a class="alerts-realtime-record-link" href="${escapeHtml(downloadUrl)}" download="${fileName}">下载</a>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+
+    recordingsListEl.innerHTML = html;
+    renderPagination(payload);
+  };
+
+  const loadRecordings = async (page = 1) => {
+    try {
+      const response = await fetch(buildApiUrlWithPage(page), {
+        headers: { "X-Requested-With": "XMLHttpRequest" },
+        credentials: "same-origin",
+        cache: "no-store",
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload?.error || `load_failed:${response.status}`);
+      renderRecordings(payload || {});
+    } catch (err) {
+      console.error(err);
+      if (recordingsEmptyEl) {
+        recordingsEmptyEl.style.display = "block";
+        recordingsEmptyEl.textContent = "读取录制列表失败";
+      }
+      if (recordingsListEl) recordingsListEl.innerHTML = "";
+      if (recordingsPaginationEl) recordingsPaginationEl.innerHTML = "";
+    }
+  };
+
+  if (streamEl) {
+    streamEl.addEventListener("load", () => {
+      if (streamStatusEl) streamStatusEl.textContent = "在线";
+    });
+    streamEl.addEventListener("error", () => {
+      if (streamStatusEl) streamStatusEl.textContent = "流异常";
+    });
+  }
+
+  if (sourceStreamEl) {
+    sourceStreamEl.addEventListener("error", () => {
+      if (!recordState.isRecording) {
+        setRecordStatus("原始流连接异常", true);
+      }
+    });
+  }
+
+  if (startBtn) {
+    startBtn.addEventListener("click", () => {
+      startRecording().catch((err) => {
+        console.error(err);
+        setRecordStatus(`录制启动失败: ${err?.message || "unknown"}`, true);
+        setRecordButtonsIdle();
+      });
+    });
+  }
+  if (pauseBtn) pauseBtn.addEventListener("click", togglePause);
+  if (stopBtn) stopBtn.addEventListener("click", () => stopRecordingInternal(true));
+
+  waitStreamCooldown()
+    .then(() => {
+      if (streamEl && !streamEl.getAttribute("src")) {
+        streamEl.setAttribute("src", appendNoCacheToken(overlayStreamApi));
+      }
+    })
+    .catch((_err) => {
+      if (streamEl && !streamEl.getAttribute("src")) {
+        streamEl.setAttribute("src", appendNoCacheToken(overlayStreamApi));
+      }
+    });
+
+  pullLive();
+  const liveTimer = setInterval(pullLive, 2500);
+  setRecordButtonsIdle();
+  loadRecordings(1);
+
+  const cleanup = () => {
+    try {
+      clearInterval(liveTimer);
+    } catch (_err) {
+      // noop
+    }
+
+    if (recordState.timer) {
+      clearInterval(recordState.timer);
+      recordState.timer = null;
+    }
+    if (recordState.autoStopTimer) {
+      clearTimeout(recordState.autoStopTimer);
+      recordState.autoStopTimer = null;
+    }
+
+    if (recordState.mediaRecorder && recordState.mediaRecorder.state !== "inactive") {
+      try {
+        recordState.mediaRecorder.stop();
+      } catch (_err) {
+        // noop
+      }
+    }
+
+    if (recordState.captureStream) {
+      for (const track of recordState.captureStream.getTracks()) {
+        try {
+          track.stop();
+        } catch (_err) {
+          // noop
+        }
+      }
+    }
+
+    stopDrawLoop();
+
+    try {
+      localStorage.setItem("streamCooldownUntil", String(Date.now() + 2500));
+    } catch (_err) {
+      // noop
+    }
+
+    if (streamEl) {
+      streamEl.removeAttribute("src");
+    }
+    if (sourceStreamEl) {
+      sourceStreamEl.removeAttribute("src");
+    }
+  };
+
+  window.addEventListener("pagehide", cleanup);
+  window.addEventListener("beforeunload", cleanup);
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,466 @@
+﻿{% extends "base.html" %}
+
+{% block title %}车辆分析{% endblock %}
+{% block body_data %}traffic{% endblock %}
+{% block page_title %}车辆分析{% endblock %}
+{% block page_subtitle %}车牌识别 · 车速检测 · 路口流量 · 违停监测{% endblock %}
+
+{% block content %}
+<div class="traffic-layout">
+  <form method="get" class="traffic-filters">
+    <div class="traffic-filter">
+      <label>设备</label>
+      <select name="device_id">
+        <option value="">全部设备</option>
+        {% for item in filter_devices %}
+          <option value="{{ item.device_id }}" {% if filter_device_id == item.device_id %}selected{% endif %}>
+            {{ item.name|default:item.device_id }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="traffic-filter">
+      <label>车牌号</label>
+      <input type="text" name="plate_keyword" value="{{ filter_plate_keyword|default:'' }}" placeholder="输入车牌关键词" />
+    </div>
+    <div class="traffic-filter">
+      <label>事件类型</label>
+      <select name="event_type">
+        <option value="all" {% if not filter_event_type or filter_event_type == 'all' %}selected{% endif %}>全部</option>
+        <option value="plate" {% if filter_event_type == 'plate' %}selected{% endif %}>车牌识别</option>
+        <option value="speed" {% if filter_event_type == 'speed' %}selected{% endif %}>车速异常</option>
+        <option value="parking" {% if filter_event_type == 'parking' %}selected{% endif %}>违停</option>
+        <option value="flow" {% if filter_event_type == 'flow' %}selected{% endif %}>车流计数</option>
+      </select>
+    </div>
+    <div class="traffic-filter">
+      <label>开始时间</label>
+      <input type="date" name="start" value="{{ filter_start|default:'' }}" />
+    </div>
+    <div class="traffic-filter">
+      <label>结束时间</label>
+      <input type="date" name="end" value="{{ filter_end|default:'' }}" />
+    </div>
+    <div class="traffic-filter action">
+      <label>&nbsp;</label>
+      <button class="btn btn-primary" type="submit">筛选</button>
+    </div>
+    <div class="traffic-filter action">
+      <label>&nbsp;</label>
+      <a class="btn btn-outline" href="/traffic/">重置</a>
+    </div>
+  </form>
+
+  <section class="traffic-kpis">
+    <div class="traffic-kpi">
+      <div class="traffic-kpi-title">今日识别车牌</div>
+      <div class="traffic-kpi-value" data-traffic-value="plate-today">{{ plate_today_count|default:0 }}</div>
+      <div class="traffic-kpi-sub" data-traffic-value="plate-hour">最近 1 小时 +{{ plate_last_hour_count|default:0 }}</div>
+      <div class="traffic-kpi-trend up">+12%</div>
+    </div>
+    <div class="traffic-kpi">
+      <div class="traffic-kpi-title">平均车速</div>
+      <div class="traffic-kpi-value" data-traffic-value="speed-avg">{{ speed_today_avg|default:0 }} km/h</div>
+      <div class="traffic-kpi-sub" data-traffic-value="speed-delta">较昨日 {% if speed_delta > 0 %}+{% endif %}{{ speed_delta|default:0 }} km/h</div>
+      <div class="traffic-kpi-trend {% if speed_trend > 0 %}up{% elif speed_trend < 0 %}down{% endif %}" data-traffic-value="speed-trend">
+        {% if speed_trend > 0 %}+{% endif %}{{ speed_trend }}%
+      </div>
+    </div>
+    <div class="traffic-kpi">
+      <div class="traffic-kpi-title">路口车流</div>
+      <div class="traffic-kpi-value"><span id="traffic-live-vehicle-count">{{ live_vehicle_count|default:0 }}</span> 辆</div>
+      <div class="traffic-kpi-sub" id="traffic-live-vehicle-sub">当前画面实时车辆总数</div>
+      <div class="traffic-kpi-trend" id="traffic-live-vehicle-sync">同步中</div>
+    </div>
+    <div class="traffic-kpi warn">
+      <div class="traffic-kpi-title">违停告警</div>
+      <div class="traffic-kpi-value" data-traffic-value="parking-today">{{ parking_today_count|default:0 }} 起</div>
+      <div class="traffic-kpi-sub" data-traffic-value="parking-sub">近 1 小时 {{ parking_last_hour_count|default:0 }} · 阈值 {{ parking_threshold_seconds|default:180 }} 秒</div>
+      <div class="traffic-kpi-trend">实时</div>
+    </div>
+  </section>
+
+  <section class="traffic-hero">
+    <div class="traffic-hero-left">
+      <div class="traffic-live">
+        <div class="traffic-live-header">
+          <span class="traffic-pill">实时画面</span>
+          <span class="traffic-status">在线</span>
+          <span class="traffic-live-meta">camera01 · 640x480</span>
+        </div>
+        <div class="traffic-live-frame">
+          {% if traffic_test_video_url or traffic_overlay_url or traffic_capture_url %}
+            <div
+              id="traffic-stream-meta"
+              data-video="{{ traffic_test_video_url|default:'' }}"
+              data-primary="{{ traffic_overlay_url|default:'' }}"
+              data-fallback="{{ traffic_source_stream_url|default:'' }}"
+              data-capture="{{ traffic_capture_url|default:'' }}"
+              data-live-api="{{ traffic_live_api|default:'/api/traffic/live/' }}"
+            ></div>
+            <video id="traffic-player" class="video-player" muted playsinline loop></video>
+            <img id="traffic-mjpeg" class="video-mjpeg" alt="车辆检测视频流" />
+            <div class="video-tip" id="traffic-player-tip">正在连接视频流...</div>
+          {% else %}
+            <div class="traffic-live-placeholder">暂无可用视频流</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="traffic-panel stream-panel traffic-recognition-panel">
+        <div class="traffic-panel-header">
+          <div>
+            <div class="traffic-panel-title">识别结果流</div>
+            <div class="traffic-panel-sub">车牌号与告警联动</div>
+          </div>
+          <button type="button" class="btn btn-primary js-export-events" data-scope="traffic">导出记录</button>
+        </div>
+        <div class="traffic-list">
+          {% if recent_plate_events %}
+            {% for item in recent_plate_events %}
+              <div class="traffic-list-item">
+                <div class="traffic-tag">车牌</div>
+                <div class="traffic-list-main">
+                  <div class="traffic-list-title">{{ item.object_label|default:"—" }}</div>
+                  <div class="traffic-list-sub">{{ item.device.name }} · 置信度 {{ item.object_confidence|default:"-" }}</div>
+                </div>
+                <div class="traffic-list-meta">
+                  <div>{{ item.occurred_at|date:"H:i:s" }}</div>
+                  {% if item.snapshot_url %}
+                    <a href="{{ item.snapshot_url }}" target="_blank" rel="noopener">查看</a>
+                  {% else %}
+                    <span>—</span>
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="traffic-list-empty">暂无识别数据</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="traffic-panel stream-panel">
+        <div class="traffic-panel-header">
+          <div>
+            <div class="traffic-panel-title">车速异常抓拍</div>
+            <div class="traffic-panel-sub">超速车辆实时抓拍</div>
+          </div>
+        </div>
+        <div class="traffic-list">
+          {% if speed_over_events %}
+            {% for item in speed_over_events %}
+              <div class="traffic-list-item">
+                <div class="traffic-tag warn">超速</div>
+                <div class="traffic-list-main">
+                  <div class="traffic-list-title">{{ item.object_label|default:"车辆" }}</div>
+                  <div class="traffic-list-sub">
+                    速度 {{ item.speed_value|default:"-" }} km/h · 限速 {{ item.speed_limit|default:"-" }} km/h
+                  </div>
+                </div>
+                <div class="traffic-list-meta">
+                  {% if item.snapshot_url %}
+                    <a href="{{ item.snapshot_url }}" target="_blank">查看</a>
+                  {% else %}
+                    —
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="traffic-list-empty">暂无超速抓拍</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="traffic-hero-right">
+      <div class="traffic-panel">
+        <div class="traffic-panel-header">
+          <div>
+            <div class="traffic-panel-title">今日概览</div>
+            <div class="traffic-panel-sub">车速与违停占比</div>
+          </div>
+        </div>
+        <div class="traffic-overview">
+          <div class="traffic-donut" data-traffic-donut style="{{ traffic_donut_style|default:'' }}">
+            <div class="traffic-donut-core">
+              <div class="traffic-donut-label">违停</div>
+              <div class="traffic-donut-value" data-traffic-value="traffic-parking-pct">{{ traffic_parking_pct|default:0 }}%</div>
+            </div>
+          </div>
+          <div class="traffic-overview-info">
+            <div class="traffic-overview-item">
+              <span class="dot info"></span>
+              <span>正常通行 <span data-traffic-value="traffic-normal-pct">{{ traffic_normal_pct|default:0 }}</span>%</span>
+            </div>
+            <div class="traffic-overview-item">
+              <span class="dot warn"></span>
+              <span>违停 <span data-traffic-value="traffic-parking-pct-text">{{ traffic_parking_pct|default:0 }}</span>%</span>
+            </div>
+            <div class="traffic-overview-item">
+              <span class="dot danger"></span>
+              <span>车速异常 <span data-traffic-value="traffic-over-pct">{{ traffic_over_pct|default:0 }}</span>%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="traffic-panel">
+        <div class="traffic-panel-header">
+          <div>
+            <div class="traffic-panel-title">告警等级</div>
+            <div class="traffic-panel-sub">紧急 · 重要 · 一般</div>
+          </div>
+        </div>
+      <div class="traffic-levels">
+        <div class="traffic-level urgent">
+          <span>紧急</span>
+          <strong data-traffic-value="traffic-level-urgent">{{ traffic_level_urgent|default:0 }}</strong>
+        </div>
+        <div class="traffic-level major">
+          <span>重要</span>
+          <strong data-traffic-value="traffic-level-major">{{ traffic_level_major|default:0 }}</strong>
+        </div>
+        <div class="traffic-level minor">
+          <span>一般</span>
+          <strong data-traffic-value="traffic-level-minor">{{ traffic_level_minor|default:0 }}</strong>
+        </div>
+      </div>
+      </div>
+
+      <div class="traffic-panel">
+        <div class="traffic-panel-header">
+          <div>
+            <div class="traffic-panel-title">策略与阈值</div>
+            <div class="traffic-panel-sub">违停、车速、车流规则</div>
+          </div>
+        </div>
+        <div class="traffic-settings">
+          <div class="traffic-setting">
+            <div>
+              <div class="traffic-setting-title">违停判定</div>
+              <div class="traffic-setting-sub">停留超过 {{ parking_threshold_seconds|default:180 }} 秒</div>
+            </div>
+            <span class="traffic-badge">已启用</span>
+          </div>
+          <div class="traffic-setting">
+            <div>
+              <div class="traffic-setting-title">车速报警阈值</div>
+              <div class="traffic-setting-sub">≥ {{ speed_limit_kmh|default:60 }} km/h</div>
+            </div>
+            <span class="traffic-badge">已启用</span>
+          </div>
+          <div class="traffic-setting">
+            <div>
+              <div class="traffic-setting-title">跟踪后端（运行态）</div>
+              <div class="traffic-setting-sub" data-traffic-runtime="tracker-sub">
+                当前 {{ traffic_runtime_tracker|default:"--" }} · 持续 {{ traffic_runtime_persist|default:"--" }}s
+              </div>
+            </div>
+            <span class="traffic-badge" data-traffic-runtime="tracker-status">未知</span>
+          </div>
+          <div class="traffic-setting">
+            <div>
+              <div class="traffic-setting-title">模型版本（运行态）</div>
+              <div class="traffic-setting-sub" data-traffic-runtime="model-sub">
+                traffic {{ traffic_model_meta.model_name }} · plate {{ plate_model_meta.model_name }}
+              </div>
+            </div>
+            <span class="traffic-badge" data-traffic-runtime="model-profile">{{ traffic_model_meta.profile }}</span>
+          </div>
+          <div class="traffic-setting">
+            <div>
+              <div class="traffic-setting-title">SAHI 切片检测（运行态）</div>
+              <div class="traffic-setting-sub" data-traffic-runtime="sahi-sub">配置 -- · 运行 --</div>
+            </div>
+            <span class="traffic-badge" data-traffic-runtime="sahi-status">--</span>
+          </div>
+          <div class="traffic-setting">
+            <div>
+              <div class="traffic-setting-title">OCR 重标定（运行态）</div>
+              <div class="traffic-setting-sub" data-traffic-runtime="ocr-sub">阈值 -- · 质量 --</div>
+            </div>
+            <span class="traffic-badge" data-traffic-runtime="ocr-status">--</span>
+          </div>
+          <div class="traffic-setting">
+            <div>
+              <div class="traffic-setting-title">最近事件刷新</div>
+              <div class="traffic-setting-sub" data-traffic-runtime="freshness">--</div>
+            </div>
+            <span class="traffic-badge" data-traffic-runtime="fresh-status">--</span>
+          </div>
+          <div class="traffic-setting">
+            <div>
+              <div class="traffic-setting-title">车辆检测 CNN</div>
+              <div class="traffic-setting-sub">
+                {{ traffic_model_meta.model_name }} · conf {{ traffic_model_meta.conf|default:"-" }} · imgsz {{ traffic_model_meta.imgsz|default:"-" }}
+              </div>
+            </div>
+            <span class="traffic-badge">{{ traffic_model_meta.profile }}</span>
+          </div>
+          <div class="traffic-setting">
+            <div>
+              <div class="traffic-setting-title">车牌识别模型</div>
+              <div class="traffic-setting-sub">
+                {{ plate_model_meta.model_name }} · conf {{ plate_model_meta.conf|default:"-" }} · imgsz {{ plate_model_meta.imgsz|default:"-" }}
+              </div>
+            </div>
+            <span class="traffic-badge">{{ plate_model_meta.profile }}</span>
+          </div>
+          <div class="traffic-setting">
+            <div>
+              <div class="traffic-setting-title">图像增强链路</div>
+              <div class="traffic-setting-sub">{{ traffic_image_pipeline|default:"gamma,clahe,denoise,sharpen" }}</div>
+            </div>
+            <span class="traffic-badge {% if not traffic_image_enhance %}warning{% endif %}">
+              {% if traffic_image_enhance %}已启用{% else %}已关闭{% endif %}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="traffic-lower">
+    <div class="traffic-panel">
+      <div class="traffic-panel-header">
+        <div>
+          <div class="traffic-panel-title">车流趋势</div>
+          <div class="traffic-panel-sub">实时流量与峰值分析</div>
+        </div>
+      </div>
+      <div class="traffic-chart">
+        {% if traffic_trend_points %}
+          {% for point in traffic_trend_points %}
+            <div
+              class="traffic-chart-bar"
+              style="height: {{ point.height }}%;"
+              title="{{ point.label }} · {{ point.count }} 辆"
+            ></div>
+          {% endfor %}
+        {% else %}
+          <div class="traffic-chart-placeholder">暂无趋势数据</div>
+        {% endif %}
+      </div>
+      <div class="traffic-chart-foot">
+        {% if traffic_trend_points %}
+          {% for point in traffic_trend_points %}
+            {% if forloop.first or forloop.counter0 == 3 or forloop.counter0 == 7 or forloop.last %}
+              <span>{{ point.label }}</span>
+            {% endif %}
+          {% endfor %}
+        {% else %}
+          <span>--</span><span>--</span><span>--</span><span>--</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="traffic-panel">
+      <div class="traffic-panel-header">
+        <div>
+          <div class="traffic-panel-title">违停热力</div>
+          <div class="traffic-panel-sub">重点区域停留情况</div>
+        </div>
+        <form method="get" class="traffic-heatmap-filter">
+          <input type="hidden" name="device_id" value="{{ filter_device_id|default:'' }}" />
+          <input type="hidden" name="event_type" value="{{ filter_event_type|default:'all' }}" />
+          <input type="hidden" name="plate_keyword" value="{{ filter_plate_keyword|default:'' }}" />
+          <input type="hidden" name="start" value="{{ filter_start|default:'' }}" />
+          <input type="hidden" name="end" value="{{ filter_end|default:'' }}" />
+          <select name="heatmap_window" onchange="this.form.submit()">
+            <option value="1h" {% if traffic_heatmap_window == "1h" %}selected{% endif %}>近 1 小时</option>
+            <option value="6h" {% if traffic_heatmap_window == "6h" %}selected{% endif %}>近 6 小时</option>
+            <option value="24h" {% if traffic_heatmap_window == "24h" %}selected{% endif %}>近 24 小时</option>
+            <option value="7d" {% if traffic_heatmap_window == "7d" %}selected{% endif %}>近 7 天</option>
+          </select>
+        </form>
+      </div>
+      <div class="traffic-heatmap">
+        {% if traffic_heatmap_points %}
+          {% for point in traffic_heatmap_points %}
+            <div
+              class="traffic-heatmap-dot level-{{ point.level }}"
+              style="top: {{ point.y }}%; left: {{ point.x }}%; width: {{ point.size }}px; height: {{ point.size }}px;"
+              title="{{ point.label }}"
+            ></div>
+          {% endfor %}
+        {% else %}
+          <div class="traffic-live-placeholder">暂无热力数据</div>
+        {% endif %}
+      </div>
+      <div class="traffic-heatmap-legend">
+        <div class="legend-item urgent"><span></span>紧急 {{ traffic_heatmap_urgent|default:0 }}</div>
+        <div class="legend-item major"><span></span>重要 {{ traffic_heatmap_major|default:0 }}</div>
+        <div class="legend-item minor"><span></span>一般 {{ traffic_heatmap_minor|default:0 }}</div>
+        <div class="legend-meta">时间窗：{{ traffic_heatmap_window_label|default:"近 24 小时" }} · 总计 {{ traffic_heatmap_total|default:0 }} 起</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="traffic-lower">
+    <div class="traffic-panel">
+      <div class="traffic-panel-header">
+        <div>
+          <div class="traffic-panel-title">车辆通行记录</div>
+          <div class="traffic-panel-sub">车牌、速度与告警详情</div>
+        </div>
+      </div>
+      <div class="traffic-table">
+        <div class="traffic-table-row traffic-table-head">
+          <span>车牌号</span>
+          <span>车速</span>
+          <span>位置</span>
+          <span>事件</span>
+          <span>时间</span>
+        </div>
+        {% if traffic_table_events %}
+          {% for item in traffic_table_events %}
+            <div class="traffic-table-row">
+              <span>{{ item.object_label|default:"—" }}</span>
+              <span>{% if item.speed_value %}{{ item.speed_value }} km/h{% else %}--{% endif %}</span>
+              <span>{{ item.device.name }}</span>
+              <span>{{ item.display_type|default:"—" }}</span>
+              <span>{{ item.occurred_at|date:"H:i:s" }}</span>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="traffic-table-row">
+            <span>暂无数据</span>
+            <span>--</span>
+            <span>--</span>
+            <span>--</span>
+            <span>--</span>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="traffic-panel">
+      <div class="traffic-panel-header">
+        <div>
+          <div class="traffic-panel-title">路口车流分布</div>
+          <div class="traffic-panel-sub">各路口近 1 小时统计</div>
+        </div>
+      </div>
+      <div class="traffic-flow-grid">
+        {% if traffic_flow_distribution %}
+          {% for item in traffic_flow_distribution %}
+            <div class="traffic-flow-item">
+              <div class="traffic-flow-name">{{ item.name }}</div>
+              <div class="traffic-flow-value">{{ item.count }} 辆</div>
+              <div class="traffic-flow-bar"><span style="width: {{ item.bar_width }}%"></span></div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="traffic-flow-item">
+            <div class="traffic-flow-name">暂无分布数据</div>
+            <div class="traffic-flow-value">0 辆</div>
+            <div class="traffic-flow-bar"><span style="width: 8%"></span></div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

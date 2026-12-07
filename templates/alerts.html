@@ -1,0 +1,302 @@
+﻿{% extends "base.html" %}
+
+{% block body_data %}alerts{% endblock %}
+{% block page_title %}警情告警{% endblock %}
+{% block page_subtitle %}边缘检测事件与处置流程{% endblock %}
+{% block head %}
+<style>
+  .alerts-filter-bar .alerts-filter-checkbox {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    min-height: 40px !important;
+    padding: 0 10px !important;
+    border-radius: 10px !important;
+    border: 1px solid #d8e2ee !important;
+    background: #f8fbff !important;
+    color: #102030 !important;
+    font-weight: 700 !important;
+  }
+
+  .alerts-filter-bar .alerts-filter-checkbox input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: #2ec4b6;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="card">
+  <div class="card-title">筛选与导出</div>
+  <form method="get" id="alerts-filter-form" class="feedback-toolbar alerts-filter-bar">
+    <select class="input" name="device_id">
+      <option value="">全部设备</option>
+      {% for item in filter_devices %}
+        <option value="{{ item.device_id }}" {% if filter_device_id == item.device_id %}selected{% endif %}>
+          {{ item.name|default:item.device_id }}
+        </option>
+      {% endfor %}
+    </select>
+    <select class="input" name="scope">
+      <option value="" {% if not filter_scope %}selected{% endif %}>全部域</option>
+      <option value="all" {% if filter_scope == "all" %}selected{% endif %}>全量</option>
+      <option value="traffic" {% if filter_scope == "traffic" %}selected{% endif %}>交通</option>
+      <option value="environment" {% if filter_scope == "environment" %}selected{% endif %}>环境</option>
+      <option value="personnel" {% if filter_scope == "personnel" %}selected{% endif %}>人员</option>
+    </select>
+    <select class="input" name="event_type">
+      <option value="" {% if not filter_event_type %}selected{% endif %}>全部事件</option>
+      <option value="plate" {% if filter_event_type == "plate" %}selected{% endif %}>车牌识别</option>
+      <option value="speed" {% if filter_event_type == "speed" %}selected{% endif %}>超速告警</option>
+      <option value="parking" {% if filter_event_type == "parking" %}selected{% endif %}>违停告警</option>
+      <option value="flow" {% if filter_event_type == "flow" %}selected{% endif %}>流量统计</option>
+      <option value="fire" {% if filter_event_type == "fire" %}selected{% endif %}>火焰告警</option>
+      <option value="smoke" {% if filter_event_type == "smoke" %}selected{% endif %}>烟雾告警</option>
+      <option value="temperature" {% if filter_event_type == "temperature" %}selected{% endif %}>温度异常</option>
+      <option value="face" {% if filter_event_type == "face" %}selected{% endif %}>人脸识别</option>
+      <option value="entry" {% if filter_event_type == "entry" %}selected{% endif %}>进入</option>
+      <option value="exit" {% if filter_event_type == "exit" %}selected{% endif %}>离开</option>
+      <option value="fall" {% if filter_event_type == "fall" %}selected{% endif %}>摔倒告警</option>
+      <option value="crowd" {% if filter_event_type == "crowd" %}selected{% endif %}>人员聚集</option>
+      <option value="intrusion" {% if filter_event_type == "intrusion" %}selected{% endif %}>区域入侵</option>
+    </select>
+    <select class="input" name="level">
+      <option value="" {% if not filter_level %}selected{% endif %}>全部等级</option>
+      <option value="3" {% if filter_level == "3" %}selected{% endif %}>紧急</option>
+      <option value="2" {% if filter_level == "2" %}selected{% endif %}>重要</option>
+      <option value="1" {% if filter_level == "1" %}selected{% endif %}>一般</option>
+    </select>
+    <input class="input" type="text" name="keyword" value="{{ filter_keyword|default:'' }}" placeholder="对象关键字" />
+    <input class="input" type="text" name="person_keyword" value="{{ filter_person_keyword|default:'' }}" placeholder="人员关键字" />
+    <input class="input" type="text" name="identity_keyword" value="{{ filter_identity_keyword|default:'' }}" placeholder="融合身份ID" />
+    <select class="input" name="sort_by">
+      <option value="occurred_at" {% if filter_sort_by == "occurred_at" %}selected{% endif %}>按时间</option>
+      <option value="fused_score" {% if filter_sort_by == "fused_score" %}selected{% endif %}>按融合分</option>
+    </select>
+    <select class="input" name="sort_order">
+      <option value="desc" {% if filter_sort_order == "desc" %}selected{% endif %}>降序</option>
+      <option value="asc" {% if filter_sort_order == "asc" %}selected{% endif %}>升序</option>
+    </select>
+    <select class="input" name="min_fused_score">
+      <option value="" {% if not filter_min_fused_score %}selected{% endif %}>融合分不限</option>
+      <option value="0.50" {% if filter_min_fused_score == '0.50' %}selected{% endif %}>融合分 0.50+</option>
+      <option value="0.60" {% if filter_min_fused_score == '0.60' %}selected{% endif %}>融合分 0.60+</option>
+      <option value="0.70" {% if filter_min_fused_score == '0.70' %}selected{% endif %}>融合分 0.70+</option>
+      <option value="0.80" {% if filter_min_fused_score == '0.80' %}selected{% endif %}>融合分 0.80+</option>
+      <option value="0.90" {% if filter_min_fused_score == '0.90' %}selected{% endif %}>融合分 0.90+</option>
+    </select>
+    <input class="input" type="date" name="start" value="{{ filter_start|default:'' }}" />
+    <input class="input" type="date" name="end" value="{{ filter_end|default:'' }}" />
+    <label class="map-control-item alerts-filter-checkbox">
+      <input type="checkbox" name="has_snapshot" value="1" {% if filter_has_snapshot %}checked{% endif %} />
+      仅看有截图
+    </label>
+    <label class="map-control-item alerts-filter-checkbox">
+      <input type="checkbox" name="has_fusion" value="1" {% if filter_has_fusion %}checked{% endif %} />
+      仅看融合事件
+    </label>
+    <label class="map-control-item alerts-filter-checkbox">
+      <input type="checkbox" name="runtime_alert_only" value="1" {% if filter_runtime_alert_only %}checked{% endif %} />
+      仅看运行态告警
+    </label>
+    <label class="map-control-item alerts-filter-checkbox">
+      <input type="checkbox" name="runtime_sahi_degraded" value="1" {% if filter_runtime_sahi_degraded %}checked{% endif %} />
+      仅看 SAHI 降级
+    </label>
+    <label class="map-control-item alerts-filter-checkbox">
+      <input type="checkbox" name="runtime_ocr_low_quality" value="1" {% if filter_runtime_ocr_low_quality %}checked{% endif %} />
+      仅看 OCR 低质量
+    </label>
+    <select class="input" name="export_range">
+      <option value="all" {% if filter_export_range == "all" %}selected{% endif %}>导出全部</option>
+      <option value="page" {% if filter_export_range == "page" %}selected{% endif %}>仅导出当前页</option>
+    </select>
+    <button class="btn btn-primary" type="submit">筛选</button>
+    <a class="btn btn-outline" href="/alerts/">重置</a>
+    <button
+      type="button"
+      class="btn btn-outline js-export-events"
+      data-scope="{{ filter_scope|default:'' }}"
+    >
+      导出记录
+    </button>
+  </form>
+  <div class="alerts-quick-filters">
+    <a class="btn btn-outline" href="/alerts/?runtime_alert_only=1">运行态告警</a>
+    <a class="btn btn-outline" href="/alerts/?scope=traffic&runtime_alert_only=1">交通运行态</a>
+    <a class="btn btn-outline" href="/alerts/?scope=environment&runtime_alert_only=1">环境运行态</a>
+    <a class="btn btn-outline" href="/alerts/?scope=personnel&runtime_alert_only=1">人员运行态</a>
+    <a class="btn btn-outline" href="/alerts/?runtime_sahi_degraded=1">SAHI 降级</a>
+    <a class="btn btn-outline" href="/alerts/?runtime_ocr_low_quality=1">OCR 低质量</a>
+  </div>
+</section>
+
+<section class="card alerts-runtime-card">
+  <div class="card-title">交通分析运行状态</div>
+  <div class="alerts-runtime-grid">
+    <div class="alerts-runtime-item">
+      <div class="alerts-runtime-label">跟踪后端</div>
+      <div class="alerts-runtime-value" id="alerts-runtime-tracker">--</div>
+      <div class="alerts-runtime-sub" id="alerts-runtime-tracker-sub">--</div>
+    </div>
+    <div class="alerts-runtime-item">
+      <div class="alerts-runtime-label">模型版本</div>
+      <div class="alerts-runtime-value" id="alerts-runtime-model">--</div>
+      <div class="alerts-runtime-sub" id="alerts-runtime-model-sub">--</div>
+    </div>
+    <div class="alerts-runtime-item">
+      <div class="alerts-runtime-label">SAHI 切片</div>
+      <div class="alerts-runtime-value" id="alerts-runtime-sahi">--</div>
+      <div class="alerts-runtime-sub" id="alerts-runtime-sahi-sub">--</div>
+    </div>
+    <div class="alerts-runtime-item">
+      <div class="alerts-runtime-label">OCR 重标定</div>
+      <div class="alerts-runtime-value" id="alerts-runtime-ocr">--</div>
+      <div class="alerts-runtime-sub" id="alerts-runtime-ocr-sub">--</div>
+    </div>
+    <div class="alerts-runtime-item">
+      <div class="alerts-runtime-label">运行状态</div>
+      <div class="alerts-runtime-value" id="alerts-runtime-status">--</div>
+      <div class="alerts-runtime-sub" id="alerts-runtime-heartbeat">--</div>
+    </div>
+  </div>
+</section>
+
+<section class="grid two-columns">
+  <div class="card">
+    <div class="card-title">实时告警</div>
+    <ul class="list" id="alerts-live-list">
+      <li>暂无数据</li>
+    </ul>
+  </div>
+  <div class="card">
+    <div class="card-title">告警详情</div>
+    <div class="alert-detail">
+      <div class="alert-meta">
+        <div>设备：<span id="alert-device">--</span></div>
+        <div>类型：<span id="alert-type">--</span></div>
+        <div>等级：<span id="alert-level">--</span></div>
+        <div>对象：<span id="alert-object">--</span></div>
+        <div>置信度：<span id="alert-confidence">--</span></div>
+        <div>行为：<span id="alert-behavior">--</span></div>
+        <div>融合身份：<span id="alert-identity">--</span></div>
+        <div>融合分：<span id="alert-fused-score">--</span></div>
+        <div>时间：<span id="alert-time">--</span></div>
+        <div>状态：<span id="alert-status">--</span></div>
+        <div id="alert-runtime-meta" class="hidden">
+          运行模块：<span id="alert-runtime-scope">--</span>
+          · 运行状态：<span id="alert-runtime-status">--</span>
+          · 前一状态：<span id="alert-runtime-prev-status">--</span>
+          · 来源：<span id="alert-runtime-source">--</span>
+          · 恢复事件：<span id="alert-runtime-recovered">--</span>
+        </div>
+        <div id="alert-runtime-sahi-meta" class="hidden">
+          SAHI：<span id="alert-runtime-sahi-state">--</span>
+          · 参数：<span id="alert-runtime-sahi-params">--</span>
+          · 来源：<span id="alert-runtime-sahi-source">--</span>
+          · 降级：<span id="alert-runtime-sahi-reason">--</span>
+        </div>
+        <div id="alert-ocr-meta" class="hidden">
+          OCR raw/cal/final：<span id="alert-ocr-raw">--</span>/<span id="alert-ocr-cal">--</span>/<span id="alert-ocr-final">--</span>
+          · gate：<span id="alert-ocr-gate">--</span>
+          · 重标定：<span id="alert-ocr-recal">--</span>
+          · 质量：<span id="alert-ocr-quality">--</span>
+        </div>
+      </div>
+      <div class="alert-media">
+        <img id="alert-snapshot" alt="告警截图" />
+        <div id="alert-snapshot-tip">暂无截图</div>
+      </div>
+    </div>
+    <div class="actions">
+      <a
+        class="btn btn-outline hidden"
+        id="alert-runtime-jump"
+        href="/alerts/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >跳转模块</a>
+      <button class="btn btn-primary" id="btn-confirm">确认处置</button>
+      <button class="btn btn-outline" id="btn-false">标记误报</button>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-title">告警历史</div>
+  <div class="table-actions">
+    <label class="map-control-item">
+      <input type="checkbox" id="alerts-select-all" /> 全选
+    </label>
+    <button id="alerts-delete-selected" class="btn btn-outline">批量删除</button>
+  </div>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>选择</th>
+        <th>时间</th>
+        <th>类型</th>
+        <th>等级</th>
+        <th>对象</th>
+        <th>行为</th>
+        <th>运行态</th>
+        <th>融合身份</th>
+        <th>融合分</th>
+        <th>设备</th>
+        <th>状态</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody id="alerts-table-body">
+      <tr>
+        <td colspan="12">暂无数据</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="pagination">
+    <button id="alerts-prev" class="btn btn-outline">上一页</button>
+    <span id="alerts-page">第 1 页</span>
+    <button id="alerts-next" class="btn btn-outline">下一页</button>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-title">误报闭环建议</div>
+  <div class="feedback-toolbar">
+    <select id="feedback-scope" class="input">
+      <option value="all">全部域</option>
+      <option value="traffic">交通</option>
+      <option value="environment">环境</option>
+      <option value="personnel">人员</option>
+    </select>
+    <select id="feedback-window" class="input">
+      <option value="24h" selected>最近 24 小时</option>
+      <option value="72h">最近 72 小时</option>
+      <option value="7d">最近 7 天</option>
+    </select>
+    <input id="feedback-min-count" class="input" type="number" min="1" max="1000" value="8" />
+    <button id="btn-feedback-view" class="btn btn-outline">查看建议</button>
+    <button id="btn-feedback-apply" class="btn btn-primary">一键应用</button>
+  </div>
+  <div id="feedback-summary" class="feedback-summary">点击“查看建议”加载统计结果</div>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>事件类型</th>
+        <th>总数</th>
+        <th>已处理</th>
+        <th>误报数</th>
+        <th>误报率</th>
+        <th>平均置信度</th>
+        <th>建议</th>
+      </tr>
+    </thead>
+    <tbody id="feedback-table-body">
+      <tr>
+        <td colspan="7">暂无数据</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+{% endblock %}
